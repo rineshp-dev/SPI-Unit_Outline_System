@@ -19,6 +19,31 @@
 --      three, CamelCase only works on Windows.
 --   7. Removed the SELECT * after every CREATE TABLE — they only
 --      printed empty tables and made real errors harder to spot.
+--   8. unit_outlines.unit_code is now UNIQUE — see that table below.
+--   9. unit_outlines.content is now MEDIUMTEXT instead of TEXT.
+--  10. Dropped the unused user_roles table.
+-- =====================================================================
+--
+-- ALREADY HAVE THIS DATABASE WITH DATA IN IT?
+--
+-- Running this file DELETES EVERYTHING and rebuilds from scratch (see
+-- the DROP DATABASE below). If you have outlines you want to keep, run
+-- these three statements instead, which apply fixes 8, 9 and 10 to the
+-- database you already have:
+--
+--     USE SpiUnitOutlines;
+--     ALTER TABLE unit_outlines MODIFY content MEDIUMTEXT;
+--     ALTER TABLE unit_outlines ADD UNIQUE (unit_code);
+--     DROP TABLE IF EXISTS user_roles;
+--
+-- If the ADD UNIQUE line fails with "Duplicate entry", you already have
+-- two rows for the same unit. Find them with:
+--
+--     SELECT unit_code, COUNT(*) FROM unit_outlines
+--     GROUP BY unit_code HAVING COUNT(*) > 1;
+--
+-- then delete the older row of each pair (the lower unit_outline_id)
+-- and run the ALTER again.
 -- =====================================================================
 
 DROP DATABASE IF EXISTS SpiUnitOutlines;
@@ -34,17 +59,16 @@ USE SpiUnitOutlines;                        -- FIXED (2): was "SpiUnitOUtlines"
 -- because it documents who's who, but nothing queries it — don't rely
 -- on it for permissions.
 -- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS user_roles;            -- FIXED (1): plain DROP failed on a fresh database
-CREATE TABLE user_roles (
-    user_name VARCHAR(100),
-    user_role INT
-);
-
-INSERT INTO user_roles VALUES
-    ('Anthony Kadi', 0),
-    ('Imran Afridi', 1),
-    ('Muhammad Kashif', 1),
-    ('Hritika Adhikari', 1);
+-- REMOVED: the user_roles table.
+--
+-- It listed team members and a role number, but nothing in the
+-- application ever read it — roles come from Microsoft (Azure AD), see
+-- UserRole in auth/login.py. A table that looks like it controls
+-- permissions but doesn't is worse than no table at all: someone will
+-- eventually change a number in it and expect that to mean something.
+--
+-- Nothing is lost by removing it; it is still in this file's Git
+-- history if anyone wants the names back.
 
 
 -- ---------------------------------------------------------------------
@@ -91,8 +115,22 @@ CREATE TABLE staff_course_access (
 -- ---------------------------------------------------------------------
 CREATE TABLE unit_outlines (
     unit_outline_id INT AUTO_INCREMENT PRIMARY KEY,
-    unit_code       VARCHAR(10),
-    content         TEXT,
+
+    -- UNIQUE because the whole app assumes one outline per unit.
+    -- Without it, two people saving the same brand-new unit at the same
+    -- moment would each INSERT a row, and from then on the unit would
+    -- have two outlines quietly receiving half the saves each. The
+    -- constraint makes the database refuse the second one instead.
+    unit_code       VARCHAR(10) UNIQUE,
+
+    -- MEDIUMTEXT, not TEXT. TEXT stops at 65,535 bytes, and a full
+    -- outline is a JSON object holding 8 learning outcomes, 5
+    -- assessment tasks, 10 weeks of activities, reading lists and
+    -- policy text — close enough to that ceiling to be a real risk,
+    -- and MySQL would truncate or error right when someone saves.
+    -- MEDIUMTEXT allows 16 MB and costs nothing extra for small rows.
+    content         MEDIUMTEXT,
+
     last_edited_by  VARCHAR(255),
     last_edited_at  DATETIME,
     version         INT

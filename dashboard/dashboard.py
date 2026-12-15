@@ -9,22 +9,22 @@ The list of courses itself is now real (backed by the `courses` /
   - POST   /dashboard/api/courses          -> create a course (admin only)
   - PUT    /dashboard/api/courses/<id>     -> edit a course (admin only)
   - DELETE /dashboard/api/courses/<id>     -> delete a course (admin only)
+  - GET    /dashboard/api/courses/export   -> all courses as a ZIP, one
+                                               JSON file per course
 
 Role checks happen HERE, not just in the frontend — script.js already
 hides the Add/Edit/Delete buttons for non-admins, but that's cosmetic
 only; _require_admin() below is the real enforcement.
 
-What's still NOT wired up: the actual unit outline CONTENT inside each
-course (learning outcomes, assessments, etc.) — that's still stored
-client-side only, waiting on the editing group's decision on how
-outline content gets structured (see retrieve_database.py's
-save_doc()). This file only manages the course list itself
-(code/name/semester/start date/description), which doesn't depend on
-that decision.
+This file manages the course list itself (code/name/semester/start
+date/description). The unit outline CONTENT inside each course —
+learning outcomes, assessments, weekly activities — belongs to
+editing/routes.py, which stores it in the `unit_outlines` table. The
+export route below reads that content too, so an exported course file
+is the whole course rather than just its dashboard row.
 
-DisplayUserCourse/CourseFilter below are still stubs — not built out
-as part of this pass, the routes above call Retrieve_Database directly
-instead (same pattern server.py/app.py already use).
+The routes call Retrieve_Database directly, which is the same pattern
+auth/server.py and email_approval/app.py use.
 """
 
 import io
@@ -69,21 +69,18 @@ def _safe_filename(course_code, used_names):
     return name
 
 
-class Dashboard:
-    def __init__(self):
-        pass
-
-
-# Display the courses which are related to user
-class DisplayUserCourse(Dashboard):
-    def __init__(self):
-        pass
-
-
-# Filter the course depending on user's requirement
-class CourseFilter(Dashboard):
-    def __init__(self):
-        pass
+# REMOVED: the Dashboard, DisplayUserCourse and CourseFilter classes.
+#
+# All three were empty — `def __init__(self): pass` and nothing else —
+# and nothing ever created one. The work they were named after is done
+# by the routes below calling Retrieve_Database directly, which is the
+# same pattern auth/server.py and email_approval/app.py already use.
+#
+# They were removed rather than left in place because an empty class
+# with a descriptive name reads like a feature that exists. Someone
+# looking for where courses get filtered would find CourseFilter, read
+# it, and learn nothing. Git history has them if they are ever wanted
+# as a starting point.
 
 
 # ---- helpers ---------------------------------------------------------

@@ -120,4 +120,31 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+
+    # Debug mode is OFF unless you ask for it, because Flask's debugger
+    # is not just prettier error pages: when an unhandled exception
+    # happens it offers an interactive Python console IN THE BROWSER, at
+    # the point of the failure. Anyone who can reach the server and
+    # trigger an error can then run arbitrary code on this machine.
+    # Together with DEV_MODE (which hands out admin with no password)
+    # that is a complete takeover, so neither should ever be on anywhere
+    # other than your own computer.
+    #
+    # Turn it on for a debugging session with:
+    #     $env:FLASK_DEBUG = "1"        (PowerShell)
+    #     export FLASK_DEBUG=1          (macOS / Linux)
+    #
+    # What you give up by leaving it off: the auto-reloader (you restart
+    # the app yourself after editing) and the in-browser traceback
+    # (errors print to the terminal instead, which is where you want
+    # them anyway).
+    debug = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
+
+    if debug:
+        print("=" * 60)
+        print("  FLASK_DEBUG is ON — the browser gets an interactive")
+        print("  Python console on any error. Localhost only, never")
+        print("  on a machine other people can reach.")
+        print("=" * 60)
+
+    app.run(debug=debug)

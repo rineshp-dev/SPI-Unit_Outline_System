@@ -1955,5 +1955,5 @@ window.addEventListener("load", () => {
    cards above it, which show the same course data from the real
    endpoint (GET /dashboard/api/courses).
 
-   unit.js, which only defined the Unit class that table used, is no
-   longer loaded by index_1.html either. */
+   unit.js, which only defined the Unit class that table used, was
+   deleted along with it. */
