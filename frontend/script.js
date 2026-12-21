@@ -335,6 +335,8 @@ function renderDashboardMetrics(courses, summary) {
 
     const values = {
         metricCourses: courses.length,
+        metricUnits: summary && summary.curriculumCounts ? Number(summary.curriculumCounts.units || 0) : 0,
+        metricStaff: summary && summary.curriculumCounts ? Number(summary.curriculumCounts.staff || 0) : 0,
         metricPending: pending,
         metricApproved: approved,
         metricRejected: rejected,
