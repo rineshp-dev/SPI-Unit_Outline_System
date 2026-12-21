@@ -36,69 +36,116 @@
   </div>
 </section>
 
-<!-- CURRICULUM MANAGEMENT DASHBOARD -->
+<!-- SPI CURRICULUM MANAGEMENT DASHBOARD -->
 <section id="dashboardScreen" class="screen curriculum-screen">
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="sidebar-logo">SPI</div>
-      <div><strong>SPI</strong><span>Curriculum Management</span></div>
+      <div class="sidebar-brand-copy"><strong>Sydney Polytechnic</strong><span>Institute</span></div>
     </div>
-    <div class="sidebar-label">WORKSPACE</div>
+    <div class="sidebar-label">MAIN MENU</div>
     <nav class="sidebar-nav" aria-label="Main navigation">
-      <a class="sidebar-link active" href="#dashboardScreen" onclick="showScreen('dashboardScreen');loadDashboard();return false;"><span class="nav-symbol">⌂</span> Overview</a>
-      <a class="sidebar-link" href="#courseSection" onclick="document.getElementById('courseSection').scrollIntoView({behavior:'smooth'});return false;"><span class="nav-symbol">▤</span> Courses & Units</a>
-      <button class="sidebar-link" id="sidebarRequestsBtn" onclick="openChangeRequestsScreen()"><span class="nav-symbol">⇄</span> Change Requests <span class="sidebar-count" id="sidebarRequestCount">0</span></button>
+      <a class="sidebar-link active" href="#dashboardScreen" onclick="showScreen('dashboardScreen');loadDashboard();return false;"><span class="nav-symbol">⌂</span> Dashboard</a>
+      <a class="sidebar-link" href="#courseSection" onclick="scrollDashboardTo('courseSection');return false;"><span class="nav-symbol">▤</span> Courses</a>
+      <a class="sidebar-link" href="#courseSection" onclick="scrollDashboardTo('courseSection');return false;"><span class="nav-symbol">▣</span> Unit Outlines</a>
+      <button class="sidebar-link" id="sidebarRequestsBtn" onclick="openChangeRequestsScreen()"><span class="nav-symbol">⇄</span> Approval Requests <span class="sidebar-count" id="sidebarRequestCount">0</span></button>
+      <button class="sidebar-link" onclick="openDashboardVersionHistory()"><span class="nav-symbol">◷</span> Version History</button>
+      <button class="sidebar-link" onclick="showStaffManagementInfo()"><span class="nav-symbol">♙</span> Staff Management</button>
+      <a class="sidebar-link" href="#curriculumOverview" onclick="scrollDashboardTo('curriculumOverview');return false;"><span class="nav-symbol">▥</span> Reports</a>
     </nav>
     <div class="sidebar-bottom">
-      <div class="sidebar-help"><strong>Curriculum workspace</strong><p>Manage course records, unit outlines and approval requests in one place.</p></div>
-      <span class="sidebar-version">Sydney Polytechnic Institute</span>
+      <div class="sidebar-campus-mark" aria-hidden="true"><span>SPI</span><small>SYDNEY POLYTECHNIC INSTITUTE</small></div>
+      <div class="sidebar-system-label">Curriculum Management System<br>Version 1.0</div>
     </div>
   </aside>
 
   <div class="dashboard-main">
     <header class="dashboard-topbar">
-      <div class="topbar-context"><span class="topbar-kicker">SPI WORKSPACE</span><strong>Curriculum Management</strong></div>
+      <div class="topbar-context"><span class="topbar-kicker">SYDNEY POLYTECHNIC INSTITUTE</span><strong>Curriculum Management System</strong></div>
       <div class="user-actions">
+        <button class="topbar-notification" aria-label="View approval requests" onclick="openChangeRequestsScreen()">♧<span id="topbarRequestBadge">0</span></button>
         <span id="userRolePill" class="user-pill"></span>
-        <span id="userPill" class="user-pill"></span>
+        <span class="topbar-avatar" aria-hidden="true">♙</span>
+        <span id="userPill" class="topbar-user-name"></span>
         <button class="btn btn-logout" onclick="logoutUser()">Logout</button>
       </div>
     </header>
 
     <main class="dashboard-wrap">
       <section class="welcome-panel">
-        <div>
-          <div class="eyebrow">CURRICULUM OVERVIEW</div>
-          <h1>Welcome back</h1>
-          <p id="dashboardSubtitle">Manage courses, unit outlines and curriculum approvals.</p>
+        <div class="welcome-copy">
+          <div class="eyebrow">WELCOME TO SPI</div>
+          <h1 id="dashboardWelcome">Curriculum Management Dashboard</h1>
+          <p>Manage unit outlines, review changes and maintain curriculum standards.</p>
         </div>
-        <div class="welcome-mark" aria-hidden="true">SPI</div>
+        <div class="welcome-campus-art" aria-hidden="true">
+          <div class="campus-sun"></div><div class="campus-building"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </section>
 
       <section class="metrics-grid" aria-label="Curriculum statistics">
-        <article class="metric-card"><div class="metric-icon metric-blue">▤</div><span>Total Courses</span><strong id="metricCourses">—</strong><small>Courses in your workspace</small></article>
-        <article class="metric-card"><div class="metric-icon metric-purple">▧</div><span>Unit Outlines</span><strong id="metricOutlines">—</strong><small>Course records available</small></article>
-        <article class="metric-card"><div class="metric-icon metric-amber">◷</div><span>Pending Requests</span><strong id="metricPending">—</strong><small>Awaiting review</small></article>
-        <article class="metric-card"><div class="metric-icon metric-green">✓</div><span>Approved Requests</span><strong id="metricApproved">—</strong><small>Requests marked approved</small></article>
+        <article class="metric-card metric-blue-card"><div class="metric-icon">▤</div><div><span>Total Courses</span><strong id="metricCourses">—</strong><small>Courses in your workspace</small></div></article>
+        <article class="metric-card metric-green-card"><div class="metric-icon">✓</div><div><span>Approved Requests</span><strong id="metricApproved">—</strong><small>Requests approved</small></div></article>
+        <article class="metric-card metric-orange-card"><div class="metric-icon">◷</div><div><span>Pending Approvals</span><strong id="metricPending">—</strong><small>Awaiting a decision</small></div></article>
+        <article class="metric-card metric-red-card"><div class="metric-icon">×</div><div><span>Rejected Requests</span><strong id="metricRejected">—</strong><small>Requests declined</small></div></article>
+        <article class="metric-card metric-purple-card"><div class="metric-icon">♙</div><div><span>Active Staff</span><strong class="metric-text-value">Entra ID</strong><small>Managed in Microsoft Entra</small></div></article>
       </section>
 
-      <section class="dashboard-section" id="courseSection">
-        <div class="section-heading">
-          <div><div class="eyebrow">ACADEMIC CATALOGUE</div><h2>Courses & Unit Outlines</h2><p>Open a course to view and manage its unit outline.</p></div>
-          <div class="dashboard-actions" id="dashboardActions">
-            <button class="btn btn-outline" id="changeRequestsBtn" onclick="openChangeRequestsScreen()">Change Requests <span id="crNavBadge" class="badge">0</span></button>
-            <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
-            <label class="btn btn-outline import-label" id="importLabel">Import JSON<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
-            <button class="btn btn-primary" onclick="exportAllCourses()">Export All</button>
+      <div class="dashboard-content-grid">
+        <section class="dashboard-panel courses-panel" id="courseSection">
+          <div class="panel-heading">
+            <div><div class="eyebrow">ACADEMIC CATALOGUE</div><h2>My Courses</h2><p>Full course list — open and manage unit outlines.</p></div>
+            <div class="dashboard-actions" id="dashboardActions">
+              <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
+              <label class="btn btn-soft import-label" id="importLabel">Import JSON<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
+              <button class="btn btn-outline" onclick="exportAllCourses()">Export All</button>
+            </div>
           </div>
-        </div>
-        <div id="courseGrid" class="course-grid"></div>
-      </section>
+          <div id="courseGrid" class="course-grid"></div>
+        </section>
 
-      <section class="dashboard-footer-grid">
-        <article class="info-panel"><div class="info-panel-icon">✓</div><div><strong>Approval workflow</strong><p>Track submitted change requests and review their current status.</p><button class="text-action" onclick="openChangeRequestsScreen()">View change requests →</button></div></article>
-        <article class="info-panel"><div class="info-panel-icon">▧</div><div><strong>Unit outline management</strong><p>Maintain course information, learning outcomes, assessments and weekly activities.</p><span class="info-caption">Available from each course card</span></div></article>
-      </section>
+        <aside class="dashboard-side-column">
+          <section class="dashboard-panel approval-summary-panel">
+            <div class="panel-heading compact-heading"><div><div class="eyebrow">WORKFLOW</div><h2>Approval Requests</h2></div><button class="panel-link" onclick="openChangeRequestsScreen()">View All →</button></div>
+            <div class="approval-summary-list">
+              <div class="approval-summary-row"><span class="summary-dot pending-dot"></span><span>Pending Review</span><strong id="summaryPending">0</strong></div>
+              <div class="approval-summary-row"><span class="summary-dot approved-dot"></span><span>Approved</span><strong id="summaryApproved">0</strong></div>
+              <div class="approval-summary-row"><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="summaryRejected">0</strong></div>
+            </div>
+            <div class="approval-note"><span>i</span><p id="approvalSummaryNote">Approval requests are reviewed by the authorised approver.</p></div>
+          </section>
+
+          <section class="dashboard-panel workflow-panel">
+            <div class="panel-heading compact-heading"><div><div class="eyebrow">HOW IT WORKS</div><h2>Approval Workflow</h2></div></div>
+            <div class="workflow-steps">
+              <div class="workflow-step"><span class="workflow-step-icon step-blue">1</span><div><strong>Coordinator Request</strong><small>Course or Unit Coordinator submits changes</small></div></div>
+              <div class="workflow-connector"></div>
+              <div class="workflow-step"><span class="workflow-step-icon step-purple">2</span><div><strong>Academic Dean Review</strong><small>Authorised approver reviews the request</small></div></div>
+              <div class="workflow-connector"></div>
+              <div class="workflow-step"><span class="workflow-step-icon step-green">3</span><div><strong>Decision Recorded</strong><small>Approval status is updated and recorded</small></div></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="dashboard-bottom-grid">
+        <section class="dashboard-panel activity-panel">
+          <div class="panel-heading compact-heading"><div><div class="eyebrow">LATEST UPDATES</div><h2>Recent Activity</h2></div><button class="panel-link" onclick="openChangeRequestsScreen()">View Requests →</button></div>
+          <div id="dashboardActivity" class="activity-list"><div class="activity-empty">Activity will appear here when courses are updated or requests are submitted.</div></div>
+        </section>
+        <section class="dashboard-panel overview-panel" id="curriculumOverview">
+          <div class="panel-heading compact-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Curriculum Overview</h2></div></div>
+          <div class="overview-chart-wrap">
+            <div class="overview-donut" id="overviewDonut"><div><strong id="overviewTotal">0</strong><span>Requests</span></div></div>
+            <div class="overview-legend">
+              <div><span class="summary-dot approved-dot"></span><span>Approved</span><strong id="overviewApproved">0</strong></div>
+              <div><span class="summary-dot pending-dot"></span><span>Pending</span><strong id="overviewPending">0</strong></div>
+              <div><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="overviewRejected">0</strong></div>
+            </div>
+          </div>
+          <div class="overview-footnote">Based on approval requests currently available in this workspace.</div>
+        </section>
+      </div>
     </main>
   </div>
 </section>
