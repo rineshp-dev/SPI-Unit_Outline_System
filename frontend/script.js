@@ -33,7 +33,7 @@ let backendCoursesLoaded = false;
    with the Add Course button. */
 
 const roleLabels = {
-    admin: "Administrator",
+    admin: "Academic Dean",
     course_coord: "Course Coordinator",
     unit_coord: "Unit Coordinator"
 };
@@ -160,6 +160,7 @@ function goToHomeScreen() {
         return;
     }
     showScreen(screenForRole(user.role));
+    showDeanView("home");
     const requestsNav=document.getElementById("accountRequestsNav");
     if(requestsNav) requestsNav.style.display=user.role==="admin"?"flex":"none";
     loadDashboard();
@@ -323,93 +324,7 @@ async function loadDashboard() {
         console.error("Could not load dashboard summary:", err);
         showToast(`Could not load approval statistics — ${err.message}`, "error");
     }
-    renderDashboardMetrics(courses, dashboardSummary);
-}
-
-/* Dashboard figures are calculated from the live course list and the
-   change-request records already maintained by the existing workflow. */
-function renderDashboardMetrics(courses, summary) {
-    const counts = summary && summary.approvalCounts ? summary.approvalCounts : {};
-    const pending = Number(counts.pending || 0);
-    const approved = Number(counts.approved || 0);
-    const rejected = Number(counts.rejected || 0);
-    const total = Number(counts.total || 0);
-
-    const values = {
-        metricCourses: courses.length,
-        metricUnits: summary && summary.curriculumCounts ? Number(summary.curriculumCounts.units || 0) : 0,
-        metricStaff: summary && summary.curriculumCounts ? Number(summary.curriculumCounts.staff || 0) : 0,
-        metricPending: pending,
-        metricApproved: approved,
-        metricRejected: rejected,
-        crNavBadge: pending,
-        sidebarRequestCount: pending,
-        topbarRequestBadge: pending,
-        summaryPending: pending,
-        summaryApproved: approved,
-        summaryRejected: rejected,
-        overviewTotal: total,
-        overviewApproved: approved,
-        overviewPending: pending,
-        overviewRejected: rejected
-    };
-    Object.entries(values).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value;
-    });
-
-    const note = document.getElementById("approvalSummaryNote");
-    if (note) note.textContent = pending
-        ? pending + (pending === 1 ? " request is" : " requests are") + " awaiting an approval decision."
-        : "There are no pending requests at the moment.";
-
-    const donut = document.getElementById("overviewDonut");
-    if (donut) {
-        const approvedEnd = total ? approved / total * 100 : 0;
-        const pendingEnd = total ? (approved + pending) / total * 100 : 0;
-        donut.style.background = total
-            ? `conic-gradient(#23945f 0% ${approvedEnd}%, #e6a23b ${approvedEnd}% ${pendingEnd}%, #d95b5b ${pendingEnd}% 100%)`
-            : "conic-gradient(#e8edf4 0% 100%)";
-    }
-    renderDashboardActivity(courses, summary && Array.isArray(summary.activities) ? summary.activities : []);
-}
-
-function renderDashboardActivity(courses, activities) {
-    const host = document.getElementById("dashboardActivity");
-    if (!host) return;
-    const activity = [];
-
-    activities.forEach(item => {
-        const tone = item.type === "approval" && /approved/i.test(item.title) ? "approved" :
-            item.type === "approval" && /rejected/i.test(item.title) ? "rejected" : "pending";
-        activity.push({
-            date: item.date,
-            icon: item.type === "outline" ? "✎" : tone === "approved" ? "✓" : tone === "rejected" ? "×" : "⇄",
-            tone,
-            title: item.title,
-            detail: item.detail
-        });
-    });
-
-    courses.forEach(course => {
-        (course.versionHistory || []).forEach(version => activity.push({
-            date: version.savedAt,
-            icon: "▤",
-            tone: "updated",
-            title: "Unit outline updated",
-            detail: (course.code || "Course") + " · " + (version.note || version.label || "Version saved")
-        }));
-    });
-
-    activity.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const latest = activity.slice(0, 5);
-    host.innerHTML = latest.length ? latest.map(item => `
-      <div class="activity-item">
-        <span class="activity-icon activity-${escapeHtml(item.tone)}">${escapeHtml(item.icon)}</span>
-        <div class="activity-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></div>
-        <time>${escapeHtml(item.date ? formatDateTime(item.date) : "Date unavailable")}</time>
-      </div>
-    `).join("") : '<div class="activity-empty">No recent activity is recorded yet. Submitted requests and saved outline versions will appear here.</div>';
+    renderDeanDashboard(courses, dashboardSummary);
 }
 
 function scrollDashboardTo(sectionId) {

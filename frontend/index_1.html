@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
@@ -73,117 +74,102 @@
 </section>
 
 <!-- SPI CURRICULUM MANAGEMENT DASHBOARD -->
-<section id="dashboardScreen" class="screen curriculum-screen">
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="sidebar-logo"><img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="Sydney Polytechnic Institute logo"></div>
-      <div class="sidebar-brand-copy"><strong>Sydney Polytechnic</strong><span>Institute</span></div>
-    </div>
-    <div class="sidebar-label">MAIN MENU</div>
-    <nav class="sidebar-nav" aria-label="Main navigation">
-      <a class="sidebar-link active" href="#dashboardScreen" onclick="showScreen('dashboardScreen');loadDashboard();return false;"><span class="nav-symbol">⌂</span> Dashboard</a>
-      <a class="sidebar-link" href="#courseSection" onclick="scrollDashboardTo('courseSection');return false;"><span class="nav-symbol">▤</span> Courses</a>
-      <a class="sidebar-link" href="#courseSection" onclick="scrollDashboardTo('courseSection');return false;"><span class="nav-symbol">▣</span> Unit Outlines</a>
-      <button class="sidebar-link" id="sidebarRequestsBtn" onclick="openChangeRequestsScreen()"><span class="nav-symbol">⇄</span> Approval Requests <span class="sidebar-count" id="sidebarRequestCount">0</span></button>
-      <button class="sidebar-link" onclick="openDashboardVersionHistory()"><span class="nav-symbol">◷</span> Version History</button>
-      <button class="sidebar-link" id="accountRequestsNav" onclick="openAccountRequests()" style="display:none;"><span class="nav-symbol">♙</span> Account Requests <span class="sidebar-count" id="accountRequestCount">0</span></button>
-      <button class="sidebar-link" onclick="showStaffManagementInfo()"><span class="nav-symbol">♙</span> Staff Management</button>
-      <a class="sidebar-link" href="#curriculumOverview" onclick="scrollDashboardTo('curriculumOverview');return false;"><span class="nav-symbol">▥</span> Reports</a>
+<section id="dashboardScreen" class="screen curriculum-screen dd">
+  <aside class="dd-side">
+    <div class="dd-logo"><img src="images/spi-logo.png" alt="SPI — Sydney Polytechnic Institute"></div>
+    <nav class="dd-nav" aria-label="Main navigation">
+      <button type="button" class="dd-link" data-view="home" onclick="showDeanView('home')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Dashboard</span></button>
+      <button type="button" class="dd-link" data-view="courses" onclick="showDeanView('courses')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 013 3v13a3 3 0 00-3-2H2zM22 4h-7a3 3 0 00-3 3v13a3 3 0 013-2h7z"/></svg><span>Unit Outlines</span><b class="dd-chev">›</b></button>
+      <button type="button" class="dd-link" data-view="requests" onclick="showDeanView('requests')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6zm-1 14l6-6-1.5-1.5L11 13l-2.5-2.5L7 12z"/></svg><span>Approval Requests</span><span class="dd-badge" data-pending-badge>0</span></button>
+      <button type="button" class="dd-link" data-view="courses" onclick="showDeanView('courses')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1 9l11 5 9-4v6h2V9zM6 13v4c3 3 9 3 12 0v-4l-6 3z"/></svg><span>Courses</span></button>
+      <button type="button" class="dd-link" data-view="users" onclick="showStaffManagementInfo()"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><circle cx="4.5" cy="9" r="2.5"/><circle cx="19.5" cy="9" r="2.5"/><path d="M6 20v-3c0-3 3-5 6-5s6 2 6 5v3zM0 19v-2c0-2 2-4 5-4l1 .2C5 14 4 15.500 4 17v2zm24 0v-2c0-2-2-4-5-4l-1 .2c1 .8 2 2.300 2 3.800v2z"/></svg><span>Users &amp; Roles</span></button>
+      <button type="button" class="dd-link" data-view="reports" onclick="showDeanView('home');scrollDashboardTo('curriculumOverview')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h4v10H3zm7-8h4v18h-4zm7 5h4v13h-4z"/></svg><span>Reports</span></button>
+      <button type="button" class="dd-link" data-view="settings" onclick="showToast('Settings are not available yet.')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.600.7 2.500-1.800 2.800 2.800-1.800 2.500.7 1.600 3 .5v4l-3 .5-.7 1.600 1.800 2.500-2.800 2.800-2.500-1.800-1.600.7-.5 3h-4l-.5-3-1.600-.7-2.500 1.800-2.800-2.800 1.800-2.500-.7-1.600-3-.5v-4l3-.5.7-1.600-1.800-2.500 2.800-2.800 2.500 1.800 1.600-.7zm2 6.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span>Settings</span></button>
+      <button type="button" class="dd-link" data-view="logout" onclick="logoutUser()"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10v4h-2V5H5v14h6v-2h2v4H3zm13 4l6 5-6 5v-4H9v-2h7z"/></svg><span>Logout</span></button>
     </nav>
-    <div class="sidebar-bottom">
-      <div class="sidebar-campus-mark" aria-hidden="true"><span>SPI</span><small>SYDNEY POLYTECHNIC INSTITUTE</small></div>
-      <div class="sidebar-system-label">SPI Curriculum Management<br>Version 1.0</div>
-    </div>
+    <div class="dd-side-foot">Curriculum Management<br>System v1.0</div>
   </aside>
 
-  <div class="dashboard-main">
-    <header class="dashboard-topbar">
-      <div class="topbar-context"><span class="topbar-kicker">SYDNEY POLYTECHNIC INSTITUTE</span><strong>Curriculum Management System</strong></div>
-      <div class="user-actions">
-        <button class="topbar-notification" aria-label="View approval requests" onclick="openChangeRequestsScreen()">♧<span id="topbarRequestBadge">0</span></button>
-        <span id="userRolePill" class="user-pill"></span>
-        <span class="topbar-avatar" aria-hidden="true">♙</span>
-        <span id="userPill" class="topbar-user-name"></span>
-        <button class="btn btn-logout" onclick="logoutUser()">Logout</button>
-      </div>
+  <div class="dd-main">
+    <header class="dd-top">
+      <button type="button" class="dd-bell" aria-label="View approval requests" onclick="showDeanView('requests')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7v5l-2 3v1h18v-1l-2-3V9a7 7 0 00-7-7zm-3 18a3 3 0 006 0z"/></svg><span class="dd-badge" data-pending-badge>0</span></button>
+      <div class="dd-avatar"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>
+      <div class="dd-who"><strong id="userPill"></strong><span id="userRolePill"></span></div>
     </header>
 
-    <main class="dashboard-wrap">
-      <section class="welcome-panel">
-        <div class="welcome-copy">
-          <div class="eyebrow">WELCOME TO SPI</div>
-          <h1 id="dashboardWelcome">Curriculum Management Dashboard</h1>
-          <p>Manage course information, maintain unit outlines and oversee curriculum approval processes.</p>
+    <div class="dd-view" data-view="home">
+      <div class="dd-hero">
+        <h1 id="dashboardWelcome">Welcome</h1>
+        <h2>Curriculum Management System – SPI</h2>
+        <p>Manage unit outlines, review changes and maintain curriculum standards.</p>
+      </div>
+      <div class="dd-body">
+        <div class="dd-stats">
+          <article class="dd-stat blue"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 013 3v13a3 3 0 00-3-2H2zM22 4h-7a3 3 0 00-3 3v13a3 3 0 013-2h7z"/></svg></div><div><strong id="metricUnits">—</strong><span>Total Units</span></div></article>
+          <article class="dd-stat green"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></div><div><strong id="metricApproved">—</strong><span>Approved Outlines</span></div></article>
+          <article class="dd-stat orange"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2.500a7.500 7.500 0 110 15 7.500 7.500 0 010-15zM11 7v6l5 3 1-1.700-4-2.300V7z"/></svg></div><div><strong id="metricPending">—</strong><span>Pending Approval</span></div></article>
+          <article class="dd-stat purple"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><circle cx="4.5" cy="9" r="2.5"/><circle cx="19.5" cy="9" r="2.5"/><path d="M6 20v-3c0-3 3-5 6-5s6 2 6 5v3zM0 19v-2c0-2 2-4 5-4l1 .2C5 14 4 15.500 4 17v2zm24 0v-2c0-2-2-4-5-4l-1 .2c1 .8 2 2.300 2 3.800v2z"/></svg></div><div><strong id="metricStaff">—</strong><span>Active Staff</span></div></article>
         </div>
-        <div class="welcome-campus-art" aria-hidden="true">
-          <div class="campus-sun"></div><div class="campus-building"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </section>
-
-      <section class="metrics-grid" aria-label="Curriculum statistics">
-        <article class="metric-card metric-blue-card"><div class="metric-icon">▤</div><div><span>Total Courses</span><strong id="metricCourses">—</strong><small>Courses in your workspace</small></div></article>
-        <article class="metric-card metric-cyan-card"><div class="metric-icon">▣</div><div><span>Total Units</span><strong id="metricUnits">—</strong><small>Unit outlines recorded</small></div></article>
-        <article class="metric-card metric-green-card"><div class="metric-icon">✓</div><div><span>Approved Outlines</span><strong id="metricApproved">—</strong><small>Approved change requests</small></div></article>
-        <article class="metric-card metric-orange-card"><div class="metric-icon">◷</div><div><span>Pending Approvals</span><strong id="metricPending">—</strong><small>Awaiting Academic Dean review</small></div></article>
-        <article class="metric-card metric-purple-card"><div class="metric-icon">♙</div><div><span>Assigned Staff</span><strong id="metricStaff">—</strong><small>Staff with course access</small></div></article>
-      </section>
-
-      <div class="dashboard-content-grid">
-        <section class="dashboard-panel courses-panel" id="courseSection">
-          <div class="panel-heading">
-            <div><div class="eyebrow">ACADEMIC CATALOGUE</div><h2>My Courses</h2><p>View your courses and open their unit outlines.</p></div>
-            <div class="dashboard-actions" id="dashboardActions">
-              <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
-              <label class="btn btn-soft import-label" id="importLabel">Import Course Data<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
-              <button class="btn btn-outline" onclick="exportAllCourses()">Export Course Data</button>
-            </div>
-          </div>
-          <div id="courseGrid" class="course-grid"></div>
-        </section>
-
-        <aside class="dashboard-side-column">
-          <section class="dashboard-panel approval-summary-panel">
-            <div class="panel-heading compact-heading"><div><div class="eyebrow">WORKFLOW</div><h2>Approval Requests</h2></div><button class="panel-link" onclick="openChangeRequestsScreen()">View All →</button></div>
-            <div class="approval-summary-list">
-              <div class="approval-summary-row"><span class="summary-dot pending-dot"></span><span>Pending Review</span><strong id="summaryPending">0</strong></div>
-              <div class="approval-summary-row"><span class="summary-dot approved-dot"></span><span>Approved</span><strong id="summaryApproved">0</strong></div>
-              <div class="approval-summary-row"><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="summaryRejected">0</strong></div>
-            </div>
-            <div class="approval-note"><span>i</span><p id="approvalSummaryNote">Submitted changes are reviewed by the authorised approver.</p></div>
-          </section>
-
-          <section class="dashboard-panel workflow-panel">
-            <div class="panel-heading compact-heading"><div><div class="eyebrow">HOW IT WORKS</div><h2>Approval Workflow</h2></div></div>
-            <div class="workflow-steps">
-              <div class="workflow-step"><span class="workflow-step-icon step-blue">1</span><div><strong>Coordinator Request</strong><small>Course or Unit Coordinator submits changes</small></div></div>
-              <div class="workflow-connector"></div>
-              <div class="workflow-step"><span class="workflow-step-icon step-purple">2</span><div><strong>Academic Dean Review</strong><small>Authorised approver reviews the request</small></div></div>
-              <div class="workflow-connector"></div>
-              <div class="workflow-step"><span class="workflow-step-icon step-green">3</span><div><strong>Decision Recorded</strong><small>Approval status is updated and recorded</small></div></div>
+        <div class="dd-row dd-row-mid">
+          <section class="dd-panel" id="curriculumOverview">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h4v10H3zm7-8h4v18h-4zm7 5h4v13h-4z"/></svg><h3>Curriculum Overview</h3></div>
+            <div class="dd-overview">
+              <div class="dd-donut" id="overviewDonut"><div><strong id="overviewTotal">0</strong><span>Units</span></div></div>
+              <ul class="dd-legend" id="overviewLegend"></ul>
             </div>
           </section>
-        </aside>
-      </div>
-
-      <div class="dashboard-bottom-grid">
-        <section class="dashboard-panel activity-panel">
-          <div class="panel-heading compact-heading"><div><div class="eyebrow">LATEST UPDATES</div><h2>Recent Activity</h2></div><button class="panel-link" onclick="openChangeRequestsScreen()">View Requests →</button></div>
-          <div id="dashboardActivity" class="activity-list"><div class="activity-empty">Updates will appear here when courses are changed or approval requests are submitted.</div></div>
-        </section>
-        <section class="dashboard-panel overview-panel" id="curriculumOverview">
-          <div class="panel-heading compact-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Curriculum Overview</h2></div></div>
-          <div class="overview-chart-wrap">
-            <div class="overview-donut" id="overviewDonut"><div><strong id="overviewTotal">0</strong><span>Requests</span></div></div>
-            <div class="overview-legend">
-              <div><span class="summary-dot approved-dot"></span><span>Approved</span><strong id="overviewApproved">0</strong></div>
-              <div><span class="summary-dot pending-dot"></span><span>Pending</span><strong id="overviewPending">0</strong></div>
-              <div><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="overviewRejected">0</strong></div>
+          <section class="dd-panel">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 9v11h14V9zm2 2h3v3H7zm4.500 0h3v3h-3z"/></svg><h3>Approval Workflow</h3></div>
+            <div class="dd-flow">
+              <div><span class="blue"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></span><p>Course Coordinator Request</p></div><b>→</b>
+              <div><span class="purple"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></span><p>Academic Dean Review</p></div><b>→</b>
+              <div><span class="green"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></span><p>Approved<br>&amp; Published</p></div>
             </div>
-          </div>
-          <div class="overview-footnote">Summary of approval requests recorded in this workspace.</div>
-        </section>
+          </section>
+          <section class="dd-panel dd-pending">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.300 4.500h2.600v7.500h-2.600zm0 9.500h2.600v2.500h-2.600z"/></svg><h3>Pending Approval Requests</h3><button type="button" onclick="showDeanView('requests')">View All →</button></div>
+            <div class="dd-table-wrap"><table><thead><tr><th>Unit Code</th><th>Title</th><th>Requested By</th><th>Date</th><th>Action</th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+          </section>
+        </div>
+        <div class="dd-row dd-row-low">
+          <section class="dd-panel">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5zm3 9v2h9v-2zm0 4v2h9v-2z"/></svg><h3>Recent Activity</h3><button type="button" onclick="showDeanView('requests')">View All →</button></div>
+            <ul class="dd-activity" id="dashboardActivity"></ul>
+          </section>
+          <section class="dd-panel">
+            <div class="dd-head dd-green"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6zm-1 14l6-6-1.5-1.5L11 13l-2.5-2.5L7 12z"/></svg><h3>System Information</h3></div>
+            <dl class="dd-system">
+              <div><dt>Current Branch</dt><dd><code id="sysBranch">—</code></dd></div>
+              <div><dt>Last Updated</dt><dd id="sysUpdated">—</dd></div>
+              <div><dt>Version</dt><dd id="sysVersion">—</dd></div>
+              <div><dt>Database</dt><dd id="sysDatabase">—</dd></div>
+            </dl>
+          </section>
+          <aside class="dd-motto"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1 9l11 5 9-4v6h2V9zM6 13v4c3 3 9 3 12 0v-4l-6 3z"/></svg><strong>Together for<br>Better Curriculum</strong><span>SPI Curriculum Management<br>– Excellence in Education</span></aside>
+        </div>
       </div>
-    </main>
+    </div>
+
+    <div class="dd-view dd-body" data-view="courses" hidden>
+      <section class="dd-panel dd-pad" id="courseSection">
+        <div class="section-heading">
+          <div><h2>Courses &amp; Unit Outlines</h2><p id="dashboardSubtitle"></p></div>
+          <div class="dashboard-actions" id="dashboardActions">
+            <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
+            <label class="btn btn-outline import-label" id="importLabel">Import Course Data<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
+            <button class="btn btn-outline" onclick="exportAllCourses()">Export Course Data</button>
+          </div>
+        </div>
+        <div id="courseGrid" class="course-grid"></div>
+      </section>
+    </div>
+
+    <div class="dd-view dd-body" data-view="requests" hidden>
+      <section class="dd-panel dd-pending">
+        <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.300 4.500h2.600v7.500h-2.600zm0 9.500h2.600v2.500h-2.600z"/></svg><h3>Approval Requests</h3><button type="button" onclick="openChangeRequestsScreen()">My submitted requests →</button></div>
+        <div class="dd-table-wrap"><table><thead><tr><th>Unit Code</th><th>Title</th><th>Requested By</th><th>Date</th><th>Status</th></tr></thead><tbody id="allRequestRows"></tbody></table></div>
+      </section>
+    </div>
   </div>
 </section>
 
@@ -711,6 +697,7 @@ SPI Student Code of Conduct: https://www.spi.edu.au/policies/conduct</textarea>
 
 <div id="toast" class="toast"></div>
 
+<script src="dashboard.js"></script>
 <script src="script.js"></script>
 
 </body>
