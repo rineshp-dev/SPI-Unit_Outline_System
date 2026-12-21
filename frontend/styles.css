@@ -2127,3 +2127,26 @@ table td {
     #loginScreen .auth-card .auth-intro { margin-bottom: 25px; }
     #loginScreen .auth-copyright { margin-top: 22px; }
 }
+
+
+/* Account access request form and administrator review */
+.auth-request-toggle{display:block;width:100%;margin-top:22px;padding:14px 8px 0;border:0;border-top:1px solid #e8edf4;background:transparent;color:#65748a;font:500 13px inherit;cursor:pointer;text-align:center}
+.auth-request-toggle strong{color:#174ea6;margin-left:4px}
+.account-request-panel{margin-top:20px;max-height:68vh;overflow:auto;padding-right:3px}
+.account-request-panel[hidden]{display:none}
+.account-request-heading h3{font-size:22px;color:#172b4d;margin:7px 0}
+.account-request-heading p{font-size:13px;line-height:1.6;color:#66758a;margin-bottom:16px}
+.request-field{display:block;margin:12px 0;color:#34445b;font-size:12px;font-weight:700}
+.request-field input,.request-field select,.request-field textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #d8e0eb;border-radius:9px;background:#fff;color:#1b2b43;font:400 13px inherit;box-sizing:border-box}
+.request-field textarea{resize:vertical}
+.request-field input:focus,.request-field select:focus,.request-field textarea:focus{outline:0;border-color:#3978c8;box-shadow:0 0 0 3px #3978c81c}
+.auth-request-back{margin-top:12px;border:0;background:none;color:#315e98;cursor:pointer;font-weight:600}
+.account-request-message{font-size:13px;line-height:1.5;margin:10px 0;color:#17633a}
+.account-request-message.error{color:#b42318}
+.account-requests-page{width:100%}
+.account-request-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 14px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.account-request-card h3{margin:0 0 6px;color:var(--primary)}
+.account-request-card p{margin:6px 0;color:var(--text-muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.account-request-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.account-request-status{display:inline-block;border-radius:99px;padding:4px 9px;background:#fff5dc;color:#8b5a00;font-size:11px;font-weight:700}
+@media(max-width:600px){.account-request-panel{max-height:62vh}.auth-request-toggle{text-align:left}.account-request-card{padding:14px}}
