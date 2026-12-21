@@ -44,6 +44,20 @@
           <span class="auth-button-arrow" aria-hidden="true">→</span>
         </a>
         <div class="auth-security-note"><span aria-hidden="true">▣</span> Secure sign-in using your SPI Microsoft account</div>
+        <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">Need access? <strong>Request an SPI account</strong></button>
+        <div id="accountRequestPanel" class="account-request-panel" hidden>
+          <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request an SPI account</h3><p>Submit your details. An SPI administrator will review your request and decide which access role is appropriate.</p></div>
+          <form id="accountRequestForm" onsubmit="submitAccountRequest(event)">
+            <label class="request-field">Full name<input name="full_name" type="text" maxlength="150" autocomplete="name" required></label>
+            <label class="request-field">SPI email address<input name="email" type="email" maxlength="255" placeholder="name@spi.edu.au" autocomplete="email" required></label>
+            <label class="request-field">Staff ID<input name="staff_id" type="text" maxlength="80" required></label>
+            <label class="request-field">Requested access role<select name="requested_role" required><option value="">Select a role</option><option value="course_coord">Course Coordinator</option><option value="unit_coord">Unit Coordinator</option><option value="admin">Administrator</option></select></label>
+            <label class="request-field">Reason for access<textarea name="reason" rows="3" maxlength="1000" required></textarea></label>
+            <div id="accountRequestMessage" class="account-request-message" role="status"></div>
+            <button class="btn btn-primary auth-microsoft-btn" type="submit">Submit access request</button>
+          </form>
+          <button type="button" class="auth-request-back" onclick="toggleAccountRequest(false)">← Back to sign in</button>
+        </div>
         <div id="devLoginPanel" class="auth-dev-panel" style="display:none;">
           <p>Development mode — Microsoft login isn't configured yet.</p>
           <div class="auth-dev-links">
@@ -72,6 +86,7 @@
       <a class="sidebar-link" href="#courseSection" onclick="scrollDashboardTo('courseSection');return false;"><span class="nav-symbol">▣</span> Unit Outlines</a>
       <button class="sidebar-link" id="sidebarRequestsBtn" onclick="openChangeRequestsScreen()"><span class="nav-symbol">⇄</span> Approval Requests <span class="sidebar-count" id="sidebarRequestCount">0</span></button>
       <button class="sidebar-link" onclick="openDashboardVersionHistory()"><span class="nav-symbol">◷</span> Version History</button>
+      <button class="sidebar-link" id="accountRequestsNav" onclick="openAccountRequests()" style="display:none;"><span class="nav-symbol">♙</span> Account Requests <span class="sidebar-count" id="accountRequestCount">0</span></button>
       <button class="sidebar-link" onclick="showStaffManagementInfo()"><span class="nav-symbol">♙</span> Staff Management</button>
       <a class="sidebar-link" href="#curriculumOverview" onclick="scrollDashboardTo('curriculumOverview');return false;"><span class="nav-symbol">▥</span> Reports</a>
     </nav>
@@ -690,6 +705,11 @@ SPI Student Code of Conduct: https://www.spi.edu.au/policies/conduct</textarea>
 <footer><p>© 2026 Sydney Polytechnic Institute (SPI) — Unit Management System</p></footer>
 </div>
 
+
+<!-- ADMIN ACCOUNT REQUESTS -->
+<section id="accountRequestsScreen" class="screen curriculum-screen">
+  <div class="dashboard-main account-requests-page"><header class="dashboard-topbar"><div class="topbar-context"><span class="topbar-kicker">SPI ADMINISTRATION</span><strong>Account access management</strong></div><button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Back to dashboard</button></header><main class="dashboard-wrap"><div class="dashboard-head"><div><h1>Account Requests</h1><p>Review staff access requests before assigning roles in Microsoft Entra ID.</p></div><button class="btn btn-outline" onclick="loadAccountRequests()">Refresh</button></div><div id="accountRequestsList" class="account-requests-list"><div class="empty-state">Loading account requests…</div></div></main></div>
+</section>
 
 <div id="toast" class="toast"></div>
 
