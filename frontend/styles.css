@@ -1288,3 +1288,223 @@ table td {
     .auth-card h1 { font-size: 23px; }
     table td { font-size: 13px; }
 }
+
+
+/* ============================================================
+   SIDEBAR REDESIGN — clean SPI navigation
+   ============================================================ */
+.curriculum-screen .sidebar {
+    width: 258px;
+    flex: 0 0 258px;
+    min-height: 100vh;
+    padding: 27px 18px 20px;
+    background: linear-gradient(180deg, #101d33 0%, #142744 58%, #102039 100%);
+    border-right: 1px solid rgba(255,255,255,.07);
+    box-shadow: 8px 0 28px rgba(17,34,58,.08);
+}
+
+.curriculum-screen .sidebar-brand {
+    min-height: 62px;
+    gap: 13px;
+    padding: 0 7px 23px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.curriculum-screen .sidebar-logo {
+    width: 47px;
+    height: 47px;
+    flex: 0 0 47px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(0,0,0,.18);
+}
+
+.curriculum-screen .sidebar-logo img {
+    padding: 3px;
+    object-fit: contain;
+}
+
+.curriculum-screen .sidebar-brand-copy strong {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .1px;
+}
+
+.curriculum-screen .sidebar-brand-copy span {
+    color: #aab9ce;
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.curriculum-screen .sidebar-label {
+    padding: 0 12px 12px;
+    color: #8296b3;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.curriculum-screen .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.curriculum-screen .sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    gap: 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #bdc9d9;
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.35;
+    text-decoration: none;
+    text-align: left;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.curriculum-screen .sidebar-link:hover {
+    color: #fff;
+    background: rgba(255,255,255,.075);
+    border-color: rgba(255,255,255,.06);
+}
+
+.curriculum-screen .sidebar-link.active {
+    color: #fff;
+    background: #244b7d;
+    border-color: rgba(142,180,229,.18);
+    box-shadow: inset 3px 0 0 #d6ad62, 0 4px 12px rgba(0,0,0,.12);
+}
+
+.curriculum-screen .nav-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    border-radius: 7px;
+    color: #9fb9dc;
+    background: rgba(255,255,255,.065);
+    font-size: 15px;
+    line-height: 1;
+}
+
+.curriculum-screen .sidebar-link:hover .nav-symbol,
+.curriculum-screen .sidebar-link.active .nav-symbol {
+    color: #fff;
+    background: rgba(255,255,255,.13);
+}
+
+.curriculum-screen .sidebar-count {
+    min-width: 22px;
+    margin-left: auto;
+    padding: 3px 7px;
+    border-radius: 20px;
+    background: #d7ad63;
+    color: #17263d;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.curriculum-screen .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.curriculum-screen .sidebar-campus-mark {
+    height: 68px;
+    margin: 0 2px 13px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #203f67, #172b48);
+}
+
+.curriculum-screen .sidebar-campus-mark span {
+    font-size: 21px;
+    letter-spacing: 2.5px;
+}
+
+.curriculum-screen .sidebar-campus-mark small {
+    font-size: 7px;
+    letter-spacing: 1.1px;
+}
+
+.curriculum-screen .sidebar-system-label {
+    padding: 12px 5px 0;
+    border-top: 1px solid rgba(255,255,255,.12);
+    color: #8fa0b9;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+    .curriculum-screen .sidebar {
+        width: 230px;
+        flex-basis: 230px;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+@media (max-width: 700px) {
+    .curriculum-screen .sidebar {
+        width: 100%;
+        min-height: 0;
+        padding: 12px 13px 10px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255,255,255,.1);
+        box-shadow: 0 5px 18px rgba(17,34,58,.12);
+    }
+    .curriculum-screen .sidebar-brand {
+        min-height: 0;
+        padding: 0 4px 11px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .curriculum-screen .sidebar-logo {
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+    }
+    .curriculum-screen .sidebar-label,
+    .curriculum-screen .sidebar-bottom {
+        display: none;
+    }
+    .curriculum-screen .sidebar-nav {
+        flex-direction: row;
+        gap: 5px;
+        overflow-x: auto;
+        padding: 1px 1px 5px;
+        scrollbar-width: thin;
+    }
+    .curriculum-screen .sidebar-link {
+        width: auto;
+        min-height: 38px;
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        gap: 7px;
+        white-space: nowrap;
+        font-size: 11px;
+    }
+    .curriculum-screen .nav-symbol {
+        width: 21px;
+        height: 21px;
+        flex-basis: 21px;
+        font-size: 13px;
+    }
+    .curriculum-screen .sidebar-count {
+        margin-left: 0;
+    }
+}
