@@ -25,6 +25,7 @@ from flask import Blueprint, request, current_app, jsonify
 from shared.retrieve_database import Retrieve_Database
 from email_approval.email_service import send_approval_email, EmailSendError
 from editing.editing import ApprovalReq
+from auth.login import SessionManager, UserRole
 
 email_bp = Blueprint("email", __name__)
 
@@ -42,6 +43,12 @@ def api_create_change_request():
     record and sends the real email — this IS the "Request a Change"
     feature now, not a separate local simulation.
     """
+    session_id = request.cookies.get("session_id")
+    session = SessionManager.get_session(session_id) if session_id else None
+    if not session:
+        return jsonify({"error": "Not logged in"}), 401
+    user = session["user"]
+
     data = request.get_json(silent=True) or {}
     unit_code = (data.get("unit_code") or "").strip()
     coordinator_email = (data.get("coordinator_email") or "").strip()
@@ -57,11 +64,20 @@ def api_create_change_request():
     if not EMAIL_PATTERN.match(coordinator_email):
         return jsonify({"error": f"'{coordinator_email}' is not a valid email address"}), 400
 
+    try:
+        if UserRole(user).get_role() != "admin" and not any(
+            c.code == unit_code for c in Retrieve_Database.get_courses_for_staff(user.get("email"))
+        ):
+            return jsonify({"error": "You do not have access to this unit"}), 403
+    except Exception as err:
+        return jsonify({"error": f"Could not reach the database: {err}"}), 500
+
     mail = current_app.extensions["mail"]
     approval = ApprovalReq(mail)
 
     try:
-        token = approval.request_approval(unit_code, coordinator_email, change_summary=items)
+        token = approval.request_approval(unit_code, coordinator_email, change_summary=items,
+                                          requested_by=user.get("name") or user.get("email"))
     except EmailSendError as err:
         # The approval record exists but no email went out. Say exactly
         # that, and pass the real reason through so the user can act on
@@ -263,6 +279,14 @@ def _invalid_token_page():
     ), 404
 
 
+def _already_decided_page():
+    return _page(
+        "Already decided",
+        "#6c757d",
+        "<p>This request already has a decision. Nothing has changed.</p>",
+    )
+
+
 def _load_record(token):
     """
     Fetch the approval for this token.
@@ -340,7 +364,8 @@ def approve_outline(token):
     if problem:
         return problem
 
-    Retrieve_Database.update_approval_status(token, "Approved")
+    if not Retrieve_Database.update_approval_status(token, "Approved"):
+        return _already_decided_page(), 409
     Retrieve_Database.update_email_log_status(token, "Approved")
 
     return _page(
@@ -402,7 +427,8 @@ def reject_outline(token):
             "the requester needs to know what to change.</p>",
         ), 400
 
-    Retrieve_Database.update_approval_status(token, "Rejected", reason)
+    if not Retrieve_Database.update_approval_status(token, "Rejected", reason):
+        return _already_decided_page(), 409
     Retrieve_Database.update_email_log_status(token, "Rejected", reason)
 
     return _page(
