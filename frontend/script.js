@@ -307,20 +307,31 @@ async function loadDashboard() {
 
     const courses = fetchUserCourses(user.id);
     renderCourses(courses);
-    renderDashboardMetrics(courses);
+
+    // Approval totals and recent edits come from MySQL, not this browser's localStorage.
+    let dashboardSummary = null;
+    try {
+        const summaryResponse = await fetch("/dashboard/api/summary", { credentials: "same-origin" });
+        if (!summaryResponse.ok) {
+            const body = await summaryResponse.json().catch(() => ({}));
+            throw new Error(body.error || `Server responded ${summaryResponse.status}`);
+        }
+        dashboardSummary = await summaryResponse.json();
+    } catch (err) {
+        console.error("Could not load dashboard summary:", err);
+        showToast(`Could not load approval statistics — ${err.message}`, "error");
+    }
+    renderDashboardMetrics(courses, dashboardSummary);
 }
 
 /* Dashboard figures are calculated from the live course list and the
    change-request records already maintained by the existing workflow. */
-function renderDashboardMetrics(courses) {
-    const requests = getChangeRequestsStore();
-    const count = status => requests.filter(request =>
-        String(request.status || "").toLowerCase() === status
-    ).length;
-    const pending = count("pending");
-    const approved = count("approved");
-    const rejected = count("rejected");
-    const total = requests.length;
+function renderDashboardMetrics(courses, summary) {
+    const counts = summary && summary.approvalCounts ? summary.approvalCounts : {};
+    const pending = Number(counts.pending || 0);
+    const approved = Number(counts.approved || 0);
+    const rejected = Number(counts.rejected || 0);
+    const total = Number(counts.total || 0);
 
     const values = {
         metricCourses: courses.length,
@@ -356,23 +367,23 @@ function renderDashboardMetrics(courses) {
             ? `conic-gradient(#23945f 0% ${approvedEnd}%, #e6a23b ${approvedEnd}% ${pendingEnd}%, #d95b5b ${pendingEnd}% 100%)`
             : "conic-gradient(#e8edf4 0% 100%)";
     }
-    renderDashboardActivity(courses, requests);
+    renderDashboardActivity(courses, summary && Array.isArray(summary.activities) ? summary.activities : []);
 }
 
-function renderDashboardActivity(courses, requests) {
+function renderDashboardActivity(courses, activities) {
     const host = document.getElementById("dashboardActivity");
     if (!host) return;
     const activity = [];
 
-    requests.forEach(request => {
-        const status = String(request.status || "pending").toLowerCase();
+    activities.forEach(item => {
+        const tone = item.type === "approval" && /approved/i.test(item.title) ? "approved" :
+            item.type === "approval" && /rejected/i.test(item.title) ? "rejected" : "pending";
         activity.push({
-            date: request.reviewedAt || request.createdAt,
-            icon: status === "approved" ? "✓" : status === "rejected" ? "×" : "⇄",
-            tone: status,
-            title: status === "pending" ? "Approval request submitted" :
-                status === "approved" ? "Approval granted" : "Request rejected",
-            detail: (request.courseCode || "Course") + " · " + (request.requestedBy || "Staff member")
+            date: item.date,
+            icon: item.type === "outline" ? "✎" : tone === "approved" ? "✓" : tone === "rejected" ? "×" : "⇄",
+            tone,
+            title: item.title,
+            detail: item.detail
         });
     });
 
