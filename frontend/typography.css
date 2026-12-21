@@ -1,25 +1,25 @@
 /* One typeface and one type scale for the whole app. Loaded last.
-   Page title 26-28, section 20, card heading 16, body 14, small 12. */
+   Page title 29-31, section 22, card heading 18, body 16, small 13. */
 :root { --app-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 body, button, input, select, textarea, table { font-family: var(--app-font) !important; }
-body { font-size: 14px; }
+body { font-size: 16px; }
 
-h1 { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.3px !important; line-height: 1.3 !important; }
-h2 { font-size: 20px !important; font-weight: 600 !important; letter-spacing: -0.2px !important; line-height: 1.35 !important; }
-h3 { font-size: 16px !important; font-weight: 600 !important; letter-spacing: 0 !important; line-height: 1.4 !important; }
-.btn { font-size: 13px !important; font-weight: 600 !important; }
-input, select, textarea { font-size: 14px; }
+h1 { font-size: 29px !important; font-weight: 700 !important; letter-spacing: -0.3px !important; line-height: 1.3 !important; }
+h2 { font-size: 22px !important; font-weight: 600 !important; letter-spacing: -0.2px !important; line-height: 1.35 !important; }
+h3 { font-size: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; line-height: 1.4 !important; }
+.btn { font-size: 15px !important; font-weight: 600 !important; }
+input, select, textarea { font-size: 16px; }
 
-#dashboardScreen .dd-hero h1 { font-size: 28px !important; }
-#dashboardScreen .dd-hero h2 { font-size: 17px !important; font-weight: 500 !important; }
-#dashboardScreen .dd-hero p { font-size: 14px; }
-#dashboardScreen .dd-link { font-size: 14px; }
-#dashboardScreen .dd-who strong, #dashboardScreen .dd-who span { font-size: 13px; }
-#dashboardScreen .dd-stat strong { font-size: 30px; font-weight: 700; }
-#dashboardScreen .dd-stat span { font-size: 14px; }
-#dashboardScreen .dd-donut strong { font-size: 26px; }
+#dashboardScreen .dd-hero h1 { font-size: 31px !important; }
+#dashboardScreen .dd-hero h2 { font-size: 19px !important; font-weight: 500 !important; }
+#dashboardScreen .dd-hero p { font-size: 16px; }
+#dashboardScreen .dd-link { font-size: 16px; }
+#dashboardScreen .dd-who strong, #dashboardScreen .dd-who span { font-size: 15px; }
+#dashboardScreen .dd-stat strong { font-size: 34px; font-weight: 700; }
+#dashboardScreen .dd-stat span { font-size: 16px; }
+#dashboardScreen .dd-donut strong { font-size: 29px; }
 #dashboardScreen .dd-legend, #dashboardScreen .dd-flow p, #dashboardScreen .dd-activity li,
-#dashboardScreen .dd-system, #dashboardScreen .dd-side-foot { font-size: 13px; }
-#dashboardScreen .dd-motto strong { font-size: 16px; }
-#dashboardScreen th, #dashboardScreen td { font-size: 12px; }
+#dashboardScreen .dd-system, #dashboardScreen .dd-side-foot { font-size: 15px; }
+#dashboardScreen .dd-motto strong { font-size: 18px; }
+#dashboardScreen th, #dashboardScreen td { font-size: 13px; }
 #dashboardScreen .dd-hero { min-height: 128px; padding-top: 22px; }
