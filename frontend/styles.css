@@ -2150,3 +2150,35 @@ table td {
 .account-request-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .account-request-status{display:inline-block;border-radius:99px;padding:4px 9px;background:#fff5dc;color:#8b5a00;font-size:11px;font-weight:700}
 @media(max-width:600px){.account-request-panel{max-height:62vh}.auth-request-toggle{text-align:left}.account-request-card{padding:14px}}
+
+
+/* SPI navy-blue brand treatment and clear logo presentation */
+#loginScreen .auth-brand-panel {
+    background:linear-gradient(135deg,#142b4b 0%,#0d1d35 58%,#081426 100%);
+}
+#loginScreen .auth-form-panel {
+    background:linear-gradient(145deg,#f3f6fb 0%,#e9eff7 100%);
+}
+#loginScreen .auth-brand-logo {
+    width:168px;height:112px;padding:12px 17px;border-radius:15px;
+    background:#fff;box-shadow:0 16px 36px rgba(2,10,24,.28);
+}
+#loginScreen .auth-brand-logo img {
+    width:100%;height:100%;object-fit:contain;display:block;
+}
+#loginScreen .auth-mobile-logo {
+    display:none;width:150px;height:96px;padding:10px 15px;margin:0 0 28px;
+    border-radius:13px;background:#fff;box-shadow:0 7px 22px rgba(12,31,57,.12);
+}
+#loginScreen .auth-mobile-logo img {width:100%;height:100%;object-fit:contain;display:block}
+#loginScreen .auth-form-kicker {color:#294c79}
+#loginScreen .auth-microsoft-btn {background:#142b4b;box-shadow:0 8px 18px rgba(20,43,75,.2)}
+#loginScreen .auth-microsoft-btn:hover {background:#203f68}
+#loginScreen .auth-request-toggle strong {color:#17385f}
+.sidebar-logo {overflow:hidden;padding:5px;background:#fff}
+.sidebar-logo img {width:100%;height:100%;object-fit:contain;display:block}
+.dashboard-topbar {border-top:3px solid #142b4b}
+.welcome-panel {background:linear-gradient(115deg,#142b4b 0%,#244873 100%)}
+@media(max-width:800px) {
+  #loginScreen .auth-mobile-logo {display:flex;align-items:center;justify-content:center}
+}
