@@ -482,6 +482,113 @@ class Retrieve_Database:
             version=version,
         )
 
+    @classmethod
+    def get_dashboard_summary(cls, staff_email: str | None = None, is_admin: bool = False) -> dict:
+        """
+        Read dashboard approval totals and recent outline activity.
+        Non-admin results are limited to courses assigned in staff_course_access.
+        """
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor(dictionary=True)
+
+            if is_admin:
+                approval_sql = """
+                    SELECT
+                        COUNT(*) AS total,
+                        SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) AS pending,
+                        SUM(CASE WHEN LOWER(status) = 'approved' THEN 1 ELSE 0 END) AS approved,
+                        SUM(CASE WHEN LOWER(status) = 'rejected' THEN 1 ELSE 0 END) AS rejected
+                    FROM approvals
+                """
+                cursor.execute(approval_sql)
+            else:
+                approval_sql = """
+                    SELECT
+                        COUNT(DISTINCT a.token) AS total,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'pending' THEN a.token END) AS pending,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'approved' THEN a.token END) AS approved,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'rejected' THEN a.token END) AS rejected
+                    FROM approvals a
+                    INNER JOIN courses c ON c.code = a.unit_code
+                    INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                    WHERE sca.staff_email = %s
+                """
+                cursor.execute(approval_sql, (staff_email,))
+            counts = cursor.fetchone() or {}
+
+            if is_admin:
+                activity_sql = """
+                    SELECT * FROM (
+                        SELECT
+                            'approval' AS activity_type,
+                            CONCAT('Approval request ', LOWER(a.status)) AS title,
+                            CONCAT(a.unit_code, ' · ', a.coordinator_email) AS detail,
+                            a.created_at AS activity_at
+                        FROM approvals a
+                        UNION ALL
+                        SELECT
+                            'outline' AS activity_type,
+                            CONCAT('Unit outline ', h.action) AS title,
+                            CONCAT(u.unit_code, ' · ', h.editor_email, ' · Version ', h.version) AS detail,
+                            h.edited_at AS activity_at
+                        FROM history_log h
+                        INNER JOIN unit_outlines u ON u.unit_outline_id = h.unit_outline_id
+                    ) activity
+                    ORDER BY activity_at DESC
+                    LIMIT 8
+                """
+                cursor.execute(activity_sql)
+            else:
+                activity_sql = """
+                    SELECT * FROM (
+                        SELECT
+                            'approval' AS activity_type,
+                            CONCAT('Approval request ', LOWER(a.status)) AS title,
+                            CONCAT(a.unit_code, ' · ', a.coordinator_email) AS detail,
+                            a.created_at AS activity_at
+                        FROM approvals a
+                        INNER JOIN courses c ON c.code = a.unit_code
+                        INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                        WHERE sca.staff_email = %s
+                        UNION ALL
+                        SELECT
+                            'outline' AS activity_type,
+                            CONCAT('Unit outline ', h.action) AS title,
+                            CONCAT(u.unit_code, ' · ', h.editor_email, ' · Version ', h.version) AS detail,
+                            h.edited_at AS activity_at
+                        FROM history_log h
+                        INNER JOIN unit_outlines u ON u.unit_outline_id = h.unit_outline_id
+                        INNER JOIN courses c ON c.code = u.unit_code
+                        INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                        WHERE sca.staff_email = %s
+                    ) activity
+                    ORDER BY activity_at DESC
+                    LIMIT 8
+                """
+                cursor.execute(activity_sql, (staff_email, staff_email))
+            activities = cursor.fetchall()
+        finally:
+            conn.close()
+
+        return {
+            "approvalCounts": {
+                "total": int(counts.get("total") or 0),
+                "pending": int(counts.get("pending") or 0),
+                "approved": int(counts.get("approved") or 0),
+                "rejected": int(counts.get("rejected") or 0),
+            },
+            "activities": [
+                {
+                    "type": row["activity_type"],
+                    "title": row["title"],
+                    "detail": row["detail"],
+                    "date": row["activity_at"].isoformat() if row.get("activity_at") else None,
+                }
+                for row in activities
+            ],
+        }
+
     # ======================================================================
     # courses / staff_course_access
     # Not called anywhere yet — dashboard.py is still a placeholder route.
