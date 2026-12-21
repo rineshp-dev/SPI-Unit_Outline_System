@@ -1574,3 +1574,82 @@ table td {
 @media (max-width: 390px) {
     .curriculum-screen .metrics-grid { grid-template-columns:1fr; }
 }
+
+/* ============================================================
+   SIDEBAR CONTRAST FIX — keep navigation clear and active
+   ============================================================ */
+.curriculum-screen .sidebar {
+    color: #f4f7fc;
+    filter: none;
+    opacity: 1;
+}
+
+.curriculum-screen .sidebar-link,
+.curriculum-screen .sidebar-link:link,
+.curriculum-screen .sidebar-link:visited {
+    color: #e4ecf7;
+    opacity: 1;
+    filter: none;
+    cursor: pointer;
+}
+
+.curriculum-screen .sidebar-link .nav-symbol {
+    color: #c6d9f2;
+    background: rgba(255,255,255,.11);
+    opacity: 1;
+}
+
+.curriculum-screen .sidebar-link:hover,
+.curriculum-screen .sidebar-link:focus-visible {
+    color: #ffffff;
+    background: #294b76;
+    border-color: rgba(255,255,255,.18);
+    outline: 2px solid rgba(214,173,98,.55);
+    outline-offset: 1px;
+}
+
+.curriculum-screen .sidebar-link.active {
+    color: #ffffff;
+    background: #2d5b91;
+    border-color: rgba(214,173,98,.45);
+    box-shadow: inset 4px 0 0 #e0b75f, 0 4px 13px rgba(0,0,0,.18);
+}
+
+.curriculum-screen .sidebar-link.active .nav-symbol,
+.curriculum-screen .sidebar-link:hover .nav-symbol,
+.curriculum-screen .sidebar-link:focus-visible .nav-symbol {
+    color: #ffffff;
+    background: rgba(255,255,255,.17);
+}
+
+.curriculum-screen .sidebar-link:disabled,
+.curriculum-screen .sidebar-link[disabled] {
+    color: #91a0b5;
+    opacity: .58;
+    cursor: not-allowed;
+    background: transparent;
+    box-shadow: none;
+}
+
+.curriculum-screen .sidebar-link:disabled .nav-symbol,
+.curriculum-screen .sidebar-link[disabled] .nav-symbol {
+    color: #91a0b5;
+    background: rgba(255,255,255,.04);
+}
+
+.curriculum-screen .sidebar-brand-copy strong {
+    color: #ffffff;
+}
+
+.curriculum-screen .sidebar-brand-copy span {
+    color: #c1cde0;
+}
+
+.curriculum-screen .sidebar-label {
+    color: #a8bad3;
+}
+
+.curriculum-screen .sidebar-system-label {
+    color: #b7c6da;
+}
+
