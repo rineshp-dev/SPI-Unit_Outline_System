@@ -1809,3 +1809,95 @@ table td {
     #loginScreen .auth-brand-panel { padding-left:19px;padding-right:19px; }
     #loginScreen .auth-form-panel { padding-left:20px;padding-right:20px; }
 }
+
+
+/* ============================================================
+   SPI SIGN-IN — refined institutional / enterprise finish
+   ============================================================ */
+#loginScreen .auth-split {
+    grid-template-columns:minmax(0, 1fr) minmax(440px, 1fr);
+    background:#fff;
+}
+#loginScreen .auth-brand-panel {
+    padding:clamp(54px,7vw,104px);
+    background:
+      linear-gradient(145deg,rgba(16,39,68,.97),rgba(9,24,43,.99)),
+      #102744;
+}
+#loginScreen .auth-brand-content { max-width:510px; }
+#loginScreen .auth-brand-logo {
+    width:126px;height:126px;padding:12px;margin-bottom:64px;
+    border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+#loginScreen .auth-brand-kicker {
+    margin-bottom:20px;color:#d8bd8b;font-size:10px;letter-spacing:2.4px;
+}
+#loginScreen .auth-brand-content h1 {
+    margin-bottom:22px;font-size:clamp(36px,3.8vw,52px);
+    line-height:1.17;font-weight:650;letter-spacing:-1.35px;
+}
+#loginScreen .auth-brand-content>p {
+    max-width:430px;color:#c4cfdd;font-size:15px;line-height:1.85;
+}
+#loginScreen .auth-brand-divider {
+    width:42px;height:2px;margin:48px 0 22px;background:#c7a66d;
+}
+#loginScreen .auth-brand-footer {
+    color:#a9b8ca;font-size:9px;letter-spacing:1.8px;
+}
+#loginScreen .auth-brand-decoration {
+    border-color:rgba(205,220,239,.055);
+}
+#loginScreen .auth-decoration-one { width:620px;height:620px;right:-350px;top:auto;bottom:-350px; }
+#loginScreen .auth-decoration-two { width:820px;height:820px;right:-450px;top:auto;bottom:-450px; }
+#loginScreen .auth-form-panel {
+    padding:64px clamp(38px,7vw,112px);
+    background:#fff;
+}
+#loginScreen .auth-card { width:min(100%,410px); }
+#loginScreen .auth-form-kicker {
+    margin-bottom:15px;color:#8b7048;font-size:10px;letter-spacing:2px;
+}
+#loginScreen .auth-card h2 {
+    margin-bottom:12px;color:#172b45;font-size:36px;
+    font-weight:650;letter-spacing:-1.15px;
+}
+#loginScreen .auth-card .auth-intro {
+    max-width:365px;margin-bottom:38px;color:#69788b;
+    font-size:14px;line-height:1.8;
+}
+#loginScreen .auth-microsoft-btn {
+    min-height:56px;border-radius:6px;background:#174574;
+    box-shadow:none;font-size:13px;letter-spacing:.1px;
+}
+#loginScreen .auth-microsoft-btn:hover {
+    background:#10385f;transform:translateY(-1px);box-shadow:0 7px 16px rgba(23,69,116,.15);
+}
+#loginScreen .auth-security-note {
+    justify-content:flex-start;margin-top:20px;color:#8793a2;font-size:11px;
+}
+#loginScreen .auth-security-note span { color:#55779e; }
+#loginScreen .auth-copyright {
+    margin-top:64px;color:#a0a9b5;font-size:10px;letter-spacing:.2px;
+}
+#loginScreen .auth-error { text-align:left; }
+@media(max-width:850px) {
+    #loginScreen .auth-split { grid-template-columns:minmax(0, .95fr) minmax(360px, 1.05fr); }
+    #loginScreen .auth-brand-panel { padding:42px 32px; }
+    #loginScreen .auth-brand-logo { width:100px;height:100px;margin-bottom:44px; }
+    #loginScreen .auth-brand-content h1 { font-size:36px; }
+    #loginScreen .auth-form-panel { padding:42px 30px; }
+}
+@media(max-width:680px) {
+    #loginScreen .auth-split { display:flex;flex-direction:column; }
+    #loginScreen .auth-brand-panel { min-height:auto;padding:27px 25px 30px; }
+    #loginScreen .auth-brand-logo { width:70px;height:70px;padding:7px;margin-bottom:23px;border-radius:9px; }
+    #loginScreen .auth-brand-kicker { margin-bottom:10px;font-size:9px; }
+    #loginScreen .auth-brand-content h1 { margin-bottom:12px;font-size:29px; }
+    #loginScreen .auth-brand-content>p { font-size:12px;line-height:1.7; }
+    #loginScreen .auth-brand-divider,#loginScreen .auth-brand-footer { display:none; }
+    #loginScreen .auth-form-panel { min-height:0;padding:40px 25px 24px; }
+    #loginScreen .auth-card h2 { font-size:30px; }
+    #loginScreen .auth-card .auth-intro { margin-bottom:28px; }
+    #loginScreen .auth-copyright { margin-top:42px; }
+}
