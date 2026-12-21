@@ -291,6 +291,30 @@ async function loadDashboard() {
 
     const courses = fetchUserCourses(user.id);
     renderCourses(courses);
+    renderDashboardMetrics(courses);
+}
+
+/* Dashboard figures use data already loaded by the existing course
+   and change-request flows. Active staff is intentionally not shown:
+   this project does not currently expose an active-staff API. */
+function renderDashboardMetrics(courses) {
+    const requests = getChangeRequestsStore();
+    const pending = requests.filter(request => String(request.status || "").toLowerCase() === "pending").length;
+    const approved = requests.filter(request => String(request.status || "").toLowerCase() === "approved").length;
+
+    const values = {
+        metricCourses: courses.length,
+        metricOutlines: courses.length,
+        metricPending: pending,
+        metricApproved: approved,
+        crNavBadge: pending,
+        sidebarRequestCount: pending
+    };
+
+    Object.entries(values).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    });
 }
 
 function fetchUserCourses(userId) {
