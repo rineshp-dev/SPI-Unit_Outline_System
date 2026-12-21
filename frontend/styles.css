@@ -2251,3 +2251,144 @@ table td {
         font-size: 14px;
     }
 }
+
+
+/* Refined university portal sign-in layout */
+#loginScreen .auth-screen.auth-split {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    min-height:100vh;
+    padding:0;
+    gap:0;
+    background:#f2f5f9;
+}
+#loginScreen .auth-brand-panel.auth-topbar {
+    min-height:112px;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px 6vw;
+    overflow:visible;
+    background:#142b4b;
+    color:#fff;
+}
+#loginScreen .auth-topbar-content {
+    width:min(1120px,100%);
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    gap:20px;
+}
+#loginScreen .auth-topbar-logo {
+    width:112px;
+    height:72px;
+    flex:0 0 112px;
+    margin:0;
+    padding:8px 12px;
+    border-radius:8px;
+    background:#fff;
+    box-shadow:none;
+}
+#loginScreen .auth-topbar-logo img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+#loginScreen .auth-topbar-copy .auth-brand-kicker {
+    margin:0 0 2px;
+    color:#e2c58e;
+    font-size:10px;
+    letter-spacing:1.7px;
+}
+#loginScreen .auth-topbar-copy h1 {
+    margin:0;
+    color:#fff;
+    font-size:24px;
+    line-height:1.25;
+    font-weight:700;
+    letter-spacing:0;
+}
+#loginScreen .auth-topbar-copy p {
+    margin:2px 0 0;
+    color:#d2dce9;
+    font-size:13px;
+    line-height:1.4;
+}
+#loginScreen .auth-form-panel {
+    flex:1;
+    width:100%;
+    min-height:0;
+    justify-content:center;
+    padding:54px 24px 28px;
+    background:#f2f5f9;
+}
+#loginScreen .auth-card {
+    width:min(100%,460px);
+    padding:38px 40px;
+    border:1px solid #e1e7ef;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 12px 34px rgba(19,42,71,.09);
+}
+#loginScreen .auth-card h2 {
+    color:#172b49;
+    font-size:28px;
+    letter-spacing:-.5px;
+}
+#loginScreen .auth-card .auth-intro {
+    margin-bottom:26px;
+    color:#68778c;
+}
+#loginScreen .auth-form-kicker {
+    color:#9b7843;
+    letter-spacing:1.5px;
+}
+#loginScreen .auth-microsoft-btn {
+    min-height:52px;
+    border-radius:7px;
+}
+#loginScreen .auth-security-note {
+    margin-top:16px;
+}
+#loginScreen .auth-request-toggle {
+    margin-top:22px;
+    padding-top:16px;
+}
+#loginScreen .auth-copyright {
+    margin-top:26px;
+    color:#8390a1;
+    font-size:11px;
+}
+#loginScreen .auth-mobile-logo { display:none !important; }
+@media(max-width:680px) {
+    #loginScreen .auth-brand-panel.auth-topbar {
+        min-height:92px;
+        padding:14px 20px;
+        border-radius:0;
+    }
+    #loginScreen .auth-topbar-content { gap:13px; }
+    #loginScreen .auth-topbar-logo {
+        width:84px;
+        height:56px;
+        flex-basis:84px;
+        padding:6px 8px;
+    }
+    #loginScreen .auth-topbar-copy .auth-brand-kicker {
+        font-size:8px;
+        letter-spacing:1px;
+    }
+    #loginScreen .auth-topbar-copy h1 { font-size:20px; }
+    #loginScreen .auth-topbar-copy p { font-size:11px; }
+    #loginScreen .auth-form-panel {
+        padding:34px 16px 22px;
+        border-radius:0;
+    }
+    #loginScreen .auth-card {
+        padding:30px 24px;
+        border-radius:10px;
+    }
+    #loginScreen .auth-card h2 { font-size:25px; }
+}
