@@ -29,6 +29,7 @@ auth/server.py and email_approval/app.py use.
 
 import io
 import json
+import os
 import re
 import zipfile
 from datetime import datetime
@@ -84,6 +85,49 @@ def _safe_filename(course_code, used_names):
 
 
 # ---- helpers ---------------------------------------------------------
+
+APP_VERSION = "1.0.0"
+
+
+def _current_branch():
+    """The checked-out git branch, or None outside a git checkout."""
+    head = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".git", "HEAD")
+    try:
+        with open(head, encoding="utf-8") as fh:
+            ref = fh.read().strip()
+    except OSError:
+        return None
+    return ref.split("refs/heads/", 1)[1] if "refs/heads/" in ref else None
+
+
+def _approval_to_json(row):
+    try:
+        items = json.loads(row["details"]) if row.get("details") else []
+    except ValueError:
+        items = []
+    return {
+        "id": row["id"],
+        "unitCode": row["unit_code"],
+        "title": row["title"],
+        "status": row["status"],
+        "reason": row["reason"],
+        "requestedBy": row["requested_by"],
+        "createdAt": row["created_at"].isoformat() if row["created_at"] else None,
+        "items": items,
+    }
+
+
+def _unit_status(courses, approvals):
+    """Count each unit once, by the status of its newest change request."""
+    latest = {}
+    for row in approvals:  # newest first
+        latest.setdefault(row["unit_code"], str(row["status"]).lower())
+    counts = {"total": len(courses), "approved": 0, "pending": 0, "rejected": 0, "none": 0}
+    for course in courses:
+        status = latest.get(course.code, "none")
+        counts[status if status in counts else "none"] += 1
+    return counts
+
 
 def _current_session():
     """The logged-in user's session dict (from login.py), or None."""
@@ -143,10 +187,46 @@ def api_get_dashboard_summary():
             staff_email=None if is_admin else user.get("email"),
             is_admin=is_admin,
         )
+        approvals = Retrieve_Database.list_approvals(
+            staff_email=user.get("email"), is_admin=is_admin
+        )
+        courses = (Retrieve_Database.get_all_courses() if is_admin
+                   else Retrieve_Database.get_courses_for_staff(user.get("email")))
     except Exception as err:
         return jsonify({"error": f"Could not load dashboard summary: {err}"}), 500
 
+    summary["requests"] = [_approval_to_json(a) for a in approvals]
+    summary["unitStatus"] = _unit_status(courses, approvals)
+    summary["system"] = {"branch": _current_branch(), "version": APP_VERSION}
     return jsonify(summary)
+
+
+@dashboard_bp.route("/api/approvals/<int:approval_id>/decision", methods=["POST"])
+def api_decide_approval(approval_id):
+    """Approve or reject a pending change request from the dashboard."""
+    denied = _require_admin()
+    if denied:
+        return denied
+
+    data = request.get_json(silent=True) or {}
+    status = data.get("status")
+    reason = str(data.get("reason") or "").strip()[:500]
+    if status not in ("Approved", "Rejected"):
+        return jsonify({"error": "Choose Approved or Rejected"}), 400
+    if status == "Rejected" and not reason:
+        return jsonify({"error": "A reason is required to reject a request"}), 400
+
+    try:
+        token = Retrieve_Database.get_approval_token(approval_id)
+        if not token:
+            return jsonify({"error": "Request not found"}), 404
+        if not Retrieve_Database.update_approval_status(token, status, reason or None):
+            return jsonify({"error": "This request has already been decided"}), 409
+        Retrieve_Database.update_email_log_status(token, status, reason or None)
+    except Exception as err:
+        return jsonify({"error": f"Could not record the decision: {err}"}), 500
+
+    return jsonify({"status": status})
 
 
 @dashboard_bp.route("/api/courses", methods=["GET"])

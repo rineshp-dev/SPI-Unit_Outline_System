@@ -168,7 +168,8 @@ class Retrieve_Database:
     # ======================================================================
 
     @classmethod
-    def create_approval(cls, unit_code: str, coordinator_email: str) -> ApprovalRecord:
+    def create_approval(cls, unit_code: str, coordinator_email: str,
+                        requested_by: str | None = None, details: str | None = None) -> ApprovalRecord:
         """Create a new pending approval request and return it (with its token)."""
         token = str(uuid.uuid4())
         created_at = datetime.now()
@@ -178,10 +179,10 @@ class Retrieve_Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO approvals (token, unit_code, coordinator_email, status, reason, created_at)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO approvals (token, unit_code, coordinator_email, status, reason, created_at, requested_by, details)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (token, unit_code, coordinator_email, "Pending", None, created_at),
+                (token, unit_code, coordinator_email, "Pending", None, created_at, requested_by, details),
             )
             conn.commit()
         finally:
@@ -217,22 +218,28 @@ class Retrieve_Database:
 
     @classmethod
     def update_approval_status(cls, token: str, status: str, reason: str | None = None) -> ApprovalRecord | None:
-        """Mark an approval request Approved/Rejected. Returns the updated record, or None if the token is unknown."""
+        """
+        Mark a PENDING approval request Approved/Rejected. Returns the updated
+        record, or None if the token is unknown or a decision already exists.
+        The status check is part of the UPDATE, so two people deciding at the
+        same moment cannot overwrite each other.
+        """
         conn = _get_connection()
         try:
             cursor = conn.cursor()
             cursor.execute(
-                "UPDATE approvals SET status = %s, reason = %s WHERE token = %s",
+                "UPDATE approvals SET status = %s, reason = %s WHERE token = %s AND status = 'Pending'",
                 (status, reason, token),
             )
             conn.commit()
+            changed = cursor.rowcount
             updated = cursor.rowcount > 0
         finally:
             conn.close()
 
         if not updated:
             return None
-        return cls.get_approval(token)
+        return cls.get_approval(token) if changed else None
 
     # ======================================================================
     # email_logs
@@ -546,8 +553,10 @@ class Retrieve_Database:
                     SELECT * FROM (
                         SELECT
                             'approval' AS activity_type,
-                            CONCAT('Approval request ', LOWER(a.status)) AS title,
-                            CONCAT(a.unit_code, ' · ', a.coordinator_email) AS detail,
+                            CASE WHEN LOWER(a.status) = 'pending'
+                                THEN CONCAT('Approval request submitted by ', COALESCE(a.requested_by, 'staff'))
+                                ELSE CONCAT('Change request ', LOWER(a.status)) END AS title,
+                            a.unit_code AS detail,
                             a.created_at AS activity_at
                         FROM approvals a
                         UNION ALL
@@ -568,8 +577,10 @@ class Retrieve_Database:
                     SELECT * FROM (
                         SELECT
                             'approval' AS activity_type,
-                            CONCAT('Approval request ', LOWER(a.status)) AS title,
-                            CONCAT(a.unit_code, ' · ', a.coordinator_email) AS detail,
+                            CASE WHEN LOWER(a.status) = 'pending'
+                                THEN CONCAT('Approval request submitted by ', COALESCE(a.requested_by, 'staff'))
+                                ELSE CONCAT('Change request ', LOWER(a.status)) END AS title,
+                            a.unit_code AS detail,
                             a.created_at AS activity_at
                         FROM approvals a
                         INNER JOIN courses c ON c.code = a.unit_code
@@ -616,6 +627,47 @@ class Retrieve_Database:
                 for row in activities
             ],
         }
+
+    @classmethod
+    def list_approvals(cls, staff_email: str | None = None, is_admin: bool = False) -> list[dict]:
+        """
+        Change requests, newest first, with the unit's title. Non-admins only
+        see their assigned courses. The token is deliberately not selected:
+        whoever holds it can approve the request.
+        """
+        sql = (
+            "SELECT a.approval_id AS id, a.unit_code, c.name AS title, a.status, a.reason, "
+            "a.created_at, a.requested_by, a.details "
+            "FROM approvals a LEFT JOIN courses c ON c.code = a.unit_code "
+        )
+        params = ()
+        if not is_admin:
+            sql += (
+                "WHERE c.course_id IN (SELECT course_id FROM staff_course_access "
+                "WHERE staff_email = %s) "
+            )
+            params = (staff_email,)
+        sql += "ORDER BY a.created_at DESC, a.approval_id DESC"
+
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(sql, params)
+            return cursor.fetchall()
+        finally:
+            conn.close()
+
+    @classmethod
+    def get_approval_token(cls, approval_id: int) -> str | None:
+        """Server-side lookup so the dashboard never has to hold a token."""
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT token FROM approvals WHERE approval_id = %s", (approval_id,))
+            row = cursor.fetchone()
+        finally:
+            conn.close()
+        return row[0] if row else None
 
     # ======================================================================
     # courses / staff_course_access

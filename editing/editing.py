@@ -72,7 +72,8 @@ class ApprovalReq(Editing):
         self.mail = mail
         self.token = None
 
-    def request_approval(self, unit_code: str, coordinator_email: str, change_summary: list | None = None) -> str:
+    def request_approval(self, unit_code: str, coordinator_email: str, change_summary: list | None = None,
+                         requested_by: str | None = None) -> str:
         """
         [Frontend] -> [Email] Create the approval record and send the
         email. `change_summary` (optional) is a list of
@@ -81,7 +82,12 @@ class ApprovalReq(Editing):
         body so the approver sees what's actually being asked for.
         Returns the token to track it by.
         """
-        record = Retrieve_Database.create_approval(unit_code=unit_code, coordinator_email=coordinator_email)
+        record = Retrieve_Database.create_approval(
+            unit_code=unit_code,
+            coordinator_email=coordinator_email,
+            requested_by=requested_by,
+            details=json.dumps(change_summary) if change_summary else None,
+        )
         send_approval_email(self.mail, coordinator_email, unit_code, record.token, change_summary=change_summary)
         self.token = record.token
         return self.token
