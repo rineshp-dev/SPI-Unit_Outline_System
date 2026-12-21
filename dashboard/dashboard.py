@@ -128,6 +128,27 @@ def dashboard_home():
     return "Dashboard blueprint is running. See /dashboard/api/courses."
 
 
+@dashboard_bp.route("/api/summary", methods=["GET"])
+def api_get_dashboard_summary():
+    session = _current_session()
+    if not session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    user = session["user"]
+    role = UserRole(user).get_role()
+    is_admin = role == "admin"
+
+    try:
+        summary = Retrieve_Database.get_dashboard_summary(
+            staff_email=None if is_admin else user.get("email"),
+            is_admin=is_admin,
+        )
+    except Exception as err:
+        return jsonify({"error": f"Could not load dashboard summary: {err}"}), 500
+
+    return jsonify(summary)
+
+
 @dashboard_bp.route("/api/courses", methods=["GET"])
 def api_get_courses():
     session = _current_session()
