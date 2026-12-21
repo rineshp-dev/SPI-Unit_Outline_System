@@ -1202,3 +1202,8 @@ body { padding-bottom: 40px; }
  .activity-item time { grid-column:2;text-align:left; }
  .overview-chart-wrap { justify-content:flex-start; }
 }
+
+
+/* Official SPI logo in the dashboard sidebar */
+.sidebar-logo { overflow:hidden; }
+.sidebar-logo img { width:100%;height:100%;display:block;object-fit:contain;padding:4px; }
