@@ -160,6 +160,8 @@ function goToHomeScreen() {
         return;
     }
     showScreen(screenForRole(user.role));
+    const requestsNav=document.getElementById("accountRequestsNav");
+    if(requestsNav) requestsNav.style.display=user.role==="admin"?"flex":"none";
     loadDashboard();
 }
 
@@ -427,6 +429,8 @@ function openDashboardVersionHistory() {
 }
 
 function showStaffManagementInfo() {
+    const user=getCurrentUser();
+    if(user&&user.role==="admin"){openAccountRequests();return;}
     showToast("Staff accounts and application roles are managed through Microsoft Entra ID.");
 }
 
@@ -2080,3 +2084,59 @@ window.addEventListener("load", () => {
 
    unit.js, which only defined the Unit class that table used, was
    deleted along with it. */
+
+
+/* ============================================================
+   SPI ACCOUNT ACCESS REQUESTS
+   ============================================================ */
+function toggleAccountRequest(show) {
+    const panel=document.getElementById("accountRequestPanel");
+    if(panel) panel.hidden=!show;
+    const toggle=document.querySelector(".auth-request-toggle");
+    if(toggle) toggle.hidden=show;
+    const msg=document.getElementById("accountRequestMessage");
+    if(msg) msg.textContent="";
+}
+async function submitAccountRequest(event) {
+    event.preventDefault();
+    const form=event.currentTarget, message=document.getElementById("accountRequestMessage");
+    const button=form.querySelector('button[type="submit"]');
+    const payload=Object.fromEntries(new FormData(form).entries());
+    button.disabled=true; button.textContent="Submitting…"; message.className="account-request-message"; message.textContent="";
+    try {
+        const response=await fetch("/api/account-requests",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.error||"Your request could not be submitted.");
+        form.reset(); message.textContent="Your request has been submitted. An SPI administrator will review it.";
+    } catch(error) {
+        message.className="account-request-message error"; message.textContent=error.message;
+    } finally {button.disabled=false;button.textContent="Submit access request";}
+}
+async function openAccountRequests() {
+    const user=getCurrentUser();
+    if(!user||user.role!=="admin"){showToast("Only an Administrator can review account requests.","error");return;}
+    showScreen("accountRequestsScreen"); await loadAccountRequests();
+}
+async function loadAccountRequests() {
+    const list=document.getElementById("accountRequestsList");
+    if(!list)return;
+    list.innerHTML='<div class="empty-state">Loading account requests…</div>';
+    try {
+        const response=await fetch("/api/admin/account-requests",{credentials:"same-origin"});
+        const data=await response.json(); if(!response.ok)throw new Error(data.error||"Could not load requests.");
+        const pending=data.requests.filter(r=>r.status==="Pending");
+        const badge=document.getElementById("accountRequestCount"); if(badge)badge.textContent=String(pending.length);
+        if(!data.requests.length){list.innerHTML='<div class="empty-state"><h3>No account requests</h3><p>New staff requests will appear here.</p></div>';return;}
+        list.innerHTML=data.requests.map(r=>`<article class="account-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${escapeHtml(r.full_name)}</h3><span class="account-request-status">${escapeHtml(r.status)}</span></div><p><strong>Email:</strong> ${escapeHtml(r.email)} · <strong>Staff ID:</strong> ${escapeHtml(r.staff_id)}</p><p><strong>Requested role:</strong> ${escapeHtml(roleLabels[r.requested_role]||r.requested_role)}</p><p><strong>Reason:</strong> ${escapeHtml(r.reason)}</p><p><strong>Submitted:</strong> ${escapeHtml(r.created_at||"")}</p>${r.status==="Pending"?`<div class="account-request-actions"><button class="btn btn-primary" onclick="reviewAccountRequest(${r.request_id},'Approved')">Approve request</button><button class="btn btn-outline" onclick="reviewAccountRequest(${r.request_id},'Rejected')">Reject request</button></div>`:""}</article>`).join("");
+    } catch(error){list.innerHTML='<div class="empty-state">'+escapeHtml(error.message)+'</div>';}
+}
+async function reviewAccountRequest(id,status) {
+    const note=status==="Rejected"?prompt("Enter a reason for rejection (optional):")||"": "Approved by administrator";
+    try {
+        const response=await fetch("/api/admin/account-requests/"+id,{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({status,review_note:note})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not update request.");
+        showToast(status==="Approved"?"Request approved. Assign the approved role to this staff member in Microsoft Entra ID.":"Request rejected.");
+        await loadAccountRequests();
+    }catch(error){showToast(error.message,"error");}
+}
+
