@@ -112,3 +112,4 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 #dashboardScreen .dd-actions button { padding:4px 6px; font-size:13px; }
 #dashboardScreen .dd-link { gap:14px; padding-left:16px; padding-right:12px; white-space:nowrap; }
 @media (min-width:1451px) { #dashboardScreen .dd-row-mid { grid-template-columns:minmax(0,390fr) minmax(0,370fr) minmax(0,590fr); } }
+#dashboardScreen .dd-actions { flex-wrap: wrap; }
