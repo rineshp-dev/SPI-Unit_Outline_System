@@ -260,18 +260,34 @@ async function loadDashboard() {
     const isAdmin = user.role === "admin";
     document.getElementById("addCourseBtn").style.display = isAdmin ? "" : "none";
     document.getElementById("importLabel").style.display = isAdmin ? "" : "none";
-    document.getElementById("dashboardSubtitle").textContent = isAdmin
-        ? "Full course list — add, edit, or remove unit outlines."
-        : "Unit outlines you can open and edit for your assigned courses.";
+    // These elements existed in an earlier dashboard layout. Keep the
+    // dashboard compatible with the current SPI layout, where the welcome
+    // heading and sidebar navigation use different element IDs.
+    const dashboardSubtitle = document.getElementById("dashboardSubtitle");
+    if (dashboardSubtitle) {
+        dashboardSubtitle.textContent = isAdmin
+            ? "Full course list — add, edit, or remove unit outlines."
+            : "Unit outlines you can open and edit for your assigned courses.";
+    }
 
-    // Change request visibility is tracked in this UI (submit + show
-    // status), not acted on here — the actual review/approval happens in
-    // the backend workflow system. Only Administrators see this.
+    const welcomeHeading = document.getElementById("dashboardWelcome");
+    if (welcomeHeading) {
+        welcomeHeading.textContent = `Welcome, ${user.name || "SPI Staff"}`;
+    }
+
+    // The current layout opens requests from the sidebar and summary
+    // panels, so the older changeRequestsBtn / crNavBadge elements are
+    // optional. Never let a missing legacy element stop dashboard loading.
     const changeRequestsBtn = document.getElementById("changeRequestsBtn");
-    changeRequestsBtn.style.display = isAdmin ? "" : "none";
+    if (changeRequestsBtn) {
+        changeRequestsBtn.style.display = isAdmin ? "" : "none";
+    }
     if (isAdmin) {
-        const pendingCount = getChangeRequestsStore().filter(r => r.status === "pending").length;
-        document.getElementById("crNavBadge").textContent = pendingCount;
+        const pendingCount = getChangeRequestsStore().filter(r =>
+            String(r.status || "").toLowerCase() === "pending"
+        ).length;
+        const legacyBadge = document.getElementById("crNavBadge");
+        if (legacyBadge) legacyBadge.textContent = pendingCount;
     }
 
     // The course list comes from the database, via
