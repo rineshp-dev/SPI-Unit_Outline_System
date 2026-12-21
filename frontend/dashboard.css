@@ -106,9 +106,9 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 #dashboardScreen header.dd-top { background:#fff; color:#101b3d; box-shadow:none; }
 #dashboardScreen .dd table, #dashboardScreen table { margin:0; }
 #dashboardScreen th { text-transform:none; letter-spacing:0; font-size:12px; color:#101b3d; }
-#dashboardScreen td { font-size:12.5px; }
+#dashboardScreen td { font-size:13px; }
 #dashboardScreen .dd-pending th, #dashboardScreen .dd-pending td { padding-left:6px; padding-right:6px; }
 #dashboardScreen .dd-actions { gap:4px; }
-#dashboardScreen .dd-actions button { padding:4px 6px; font-size:11px; }
+#dashboardScreen .dd-actions button { padding:4px 6px; font-size:12px; }
 #dashboardScreen .dd-link { gap:14px; padding-left:16px; padding-right:12px; white-space:nowrap; }
 @media (min-width:1451px) { #dashboardScreen .dd-row-mid { grid-template-columns:minmax(0,390fr) minmax(0,370fr) minmax(0,590fr); } }
