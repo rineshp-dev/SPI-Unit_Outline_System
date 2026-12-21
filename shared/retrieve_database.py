@@ -517,6 +517,30 @@ class Retrieve_Database:
                 cursor.execute(approval_sql, (staff_email,))
             counts = cursor.fetchone() or {}
 
+            # Curriculum totals for the dashboard. Unit outlines and staff
+            # assignments are counted from the existing MySQL tables.
+            if is_admin:
+                cursor.execute("""
+                    SELECT
+                        (SELECT COUNT(*) FROM unit_outlines) AS units,
+                        (SELECT COUNT(DISTINCT staff_email)
+                         FROM staff_course_access
+                         WHERE staff_email IS NOT NULL AND staff_email <> '') AS staff
+                """)
+            else:
+                cursor.execute("""
+                    SELECT
+                        COUNT(DISTINCT u.unit_outline_id) AS units,
+                        COUNT(DISTINCT sca.staff_email) AS staff
+                    FROM staff_course_access sca
+                    LEFT JOIN courses c ON c.course_id = sca.course_id
+                    LEFT JOIN unit_outlines u ON u.unit_code = c.code
+                    WHERE sca.course_id IN (
+                        SELECT course_id FROM staff_course_access WHERE staff_email = %s
+                    )
+                """, (staff_email,))
+            curriculum_counts = cursor.fetchone() or {}
+
             if is_admin:
                 activity_sql = """
                     SELECT * FROM (
@@ -577,6 +601,10 @@ class Retrieve_Database:
                 "pending": int(counts.get("pending") or 0),
                 "approved": int(counts.get("approved") or 0),
                 "rejected": int(counts.get("rejected") or 0),
+            },
+            "curriculumCounts": {
+                "units": int(curriculum_counts.get("units") or 0),
+                "staff": int(curriculum_counts.get("staff") or 0),
             },
             "activities": [
                 {
