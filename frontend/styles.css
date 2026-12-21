@@ -1901,3 +1901,229 @@ table td {
     #loginScreen .auth-card .auth-intro { margin-bottom:28px; }
     #loginScreen .auth-copyright { margin-top:42px; }
 }
+
+
+/* ============================================================
+   SPI LOGIN — light university-inspired visual refresh
+   Inspired by the soft blue and white palette of the reference.
+   Keeps the existing Microsoft OAuth and development-login links.
+   ============================================================ */
+#loginScreen {
+    min-height: 100vh;
+    background: #eff6fc;
+}
+#loginScreen .auth-split {
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr);
+    gap: 0;
+    padding: clamp(18px, 3vw, 42px);
+    background: #eff6fc;
+}
+#loginScreen .auth-brand-panel {
+    min-height: calc(100vh - clamp(36px, 6vw, 84px));
+    padding: clamp(42px, 6vw, 86px);
+    border-radius: 26px;
+    color: #124e9e;
+    background:
+      radial-gradient(circle at 88% 15%, rgba(255,255,255,.78) 0 7%, transparent 7.2%),
+      radial-gradient(circle at 100% 100%, rgba(137,185,219,.55) 0 22%, transparent 22.2%),
+      linear-gradient(145deg, #a4d1ea 0%, #d8ebf8 52%, #eff6fc 100%);
+}
+#loginScreen .auth-brand-content { max-width: 540px; }
+#loginScreen .auth-brand-logo {
+    width: 132px;
+    height: 132px;
+    padding: 12px;
+    margin-bottom: clamp(44px, 7vh, 78px);
+    border: 1px solid rgba(18,78,158,.08);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(32,82,128,.12);
+}
+#loginScreen .auth-brand-kicker {
+    margin-bottom: 17px;
+    color: #124e9e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+#loginScreen .auth-brand-content h1 {
+    margin: 0 0 20px;
+    color: #102f59;
+    font-size: clamp(36px, 3.8vw, 54px);
+    font-weight: 750;
+    line-height: 1.14;
+    letter-spacing: -1.5px;
+}
+#loginScreen .auth-brand-content > p {
+    max-width: 440px;
+    color: #435c78;
+    font-size: 15px;
+    line-height: 1.85;
+}
+#loginScreen .auth-brand-divider {
+    width: 48px;
+    height: 4px;
+    margin: 42px 0 20px;
+    border-radius: 10px;
+    background: #124e9e;
+}
+#loginScreen .auth-brand-footer {
+    color: #476887;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+#loginScreen .auth-brand-footer span { color: #124e9e; }
+#loginScreen .auth-brand-decoration {
+    border: 1px solid rgba(18,78,158,.10);
+}
+#loginScreen .auth-decoration-one {
+    width: 560px;
+    height: 560px;
+    right: -270px;
+    top: auto;
+    bottom: -280px;
+}
+#loginScreen .auth-decoration-two {
+    width: 760px;
+    height: 760px;
+    right: -370px;
+    top: auto;
+    bottom: -380px;
+}
+#loginScreen .auth-form-panel {
+    min-height: calc(100vh - clamp(36px, 6vw, 84px));
+    padding: clamp(30px, 5vw, 72px);
+    border-radius: 26px;
+    background: #eff6fc;
+}
+#loginScreen .auth-card {
+    width: min(100%, 430px);
+    padding: clamp(30px, 4vw, 48px);
+    border: 1px solid #e0ebf5;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(30,76,118,.09);
+}
+#loginScreen .auth-form-kicker {
+    margin-bottom: 13px;
+    color: #4d91c1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+#loginScreen .auth-card h2 {
+    margin: 0 0 12px;
+    color: #102f59;
+    font-size: 34px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+#loginScreen .auth-card .auth-intro {
+    margin: 0 0 32px;
+    color: #64788e;
+    font-size: 13px;
+    line-height: 1.8;
+}
+#loginScreen .auth-microsoft-btn {
+    min-height: 56px;
+    justify-content: center;
+    gap: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #124e9e;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(18,78,158,.16);
+    font-size: 13px;
+    font-weight: 750;
+}
+#loginScreen .auth-microsoft-btn:hover {
+    background: #0c3f83;
+    box-shadow: 0 11px 22px rgba(18,78,158,.22);
+}
+#loginScreen .auth-button-arrow { right: 17px; }
+#loginScreen .auth-security-note {
+    justify-content: center;
+    margin-top: 19px;
+    color: #8293a5;
+    font-size: 10px;
+}
+#loginScreen .auth-security-note span { color: #4d91c1; }
+#loginScreen .auth-dev-panel {
+    border-top-color: #e5eef6;
+}
+#loginScreen .auth-dev-panel > p { color: #64788e; }
+#loginScreen .auth-dev-links .btn {
+    border-color: #c8dced;
+    border-radius: 8px;
+    color: #124e9e;
+}
+#loginScreen .auth-dev-links .btn:hover {
+    background: #eff6fc;
+}
+#loginScreen .auth-copyright {
+    margin-top: 26px;
+    color: #8da0b4;
+    font-size: 10px;
+}
+@media (max-width: 850px) {
+    #loginScreen .auth-split {
+        grid-template-columns: minmax(0, .95fr) minmax(340px, 1.05fr);
+        padding: 18px;
+    }
+    #loginScreen .auth-brand-panel,
+    #loginScreen .auth-form-panel {
+        min-height: calc(100vh - 36px);
+        padding: 34px 26px;
+    }
+    #loginScreen .auth-brand-logo {
+        width: 104px;
+        height: 104px;
+        margin-bottom: 42px;
+    }
+    #loginScreen .auth-brand-content h1 { font-size: 35px; }
+    #loginScreen .auth-card { padding: 30px 25px; }
+}
+@media (max-width: 680px) {
+    #loginScreen .auth-split {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 12px;
+    }
+    #loginScreen .auth-brand-panel {
+        min-height: auto;
+        padding: 26px 24px 28px;
+        border-radius: 18px;
+    }
+    #loginScreen .auth-brand-logo {
+        width: 76px;
+        height: 76px;
+        padding: 7px;
+        margin-bottom: 22px;
+        border-radius: 13px;
+    }
+    #loginScreen .auth-brand-kicker { margin-bottom: 9px; font-size: 9px; }
+    #loginScreen .auth-brand-content h1 {
+        margin-bottom: 10px;
+        font-size: 29px;
+        letter-spacing: -.7px;
+    }
+    #loginScreen .auth-brand-content > p { font-size: 12px; line-height: 1.65; }
+    #loginScreen .auth-brand-divider,
+    #loginScreen .auth-brand-footer { display: none; }
+    #loginScreen .auth-form-panel {
+        min-height: auto;
+        padding: 22px 12px 16px;
+        border-radius: 18px;
+    }
+    #loginScreen .auth-card {
+        width: 100%;
+        padding: 28px 22px;
+        border-radius: 16px;
+    }
+    #loginScreen .auth-card h2 { font-size: 29px; }
+    #loginScreen .auth-card .auth-intro { margin-bottom: 25px; }
+    #loginScreen .auth-copyright { margin-top: 22px; }
+}
