@@ -20,8 +20,8 @@
           <img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="Sydney Polytechnic Institute logo">
         </div>
         <div class="auth-brand-kicker">SYDNEY POLYTECHNIC INSTITUTE</div>
-        <h1>Your academic journey.<br>Organised in one place.</h1>
-        <p>Access course information, manage unit outlines and follow academic approvals through one secure SPI workspace.</p>
+        <h1>A Clearer Way to Manage<br>Academic Information.</h1>
+        <p>Access course information, manage unit outlines and track approval decisions in one secure workspace.</p>
         <div class="auth-brand-divider"></div>
         <div class="auth-brand-footer">CURRICULUM MANAGEMENT SYSTEM <span>•</span> SPI</div>
       </div>
@@ -35,8 +35,8 @@
           <img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="SPI logo">
         </div>
         <div class="auth-form-kicker">SPI STAFF WORKSPACE</div>
-        <h2>Welcome to SPI</h2>
-        <p class="auth-intro">Sign in securely with your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
+        <h2>Welcome to the SPI Staff Portal</h2>
+        <p class="auth-intro">Sign in with your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
         <div id="loginError" class="auth-error"></div>
         <a class="btn btn-primary auth-microsoft-btn" href="/login">
           <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -44,9 +44,9 @@
           <span class="auth-button-arrow" aria-hidden="true">→</span>
         </a>
         <div class="auth-security-note"><span aria-hidden="true">▣</span> Secure sign-in using your SPI Microsoft account</div>
-        <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">Need access? <strong>Request an SPI account</strong></button>
+        <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">New to the portal? <strong>Request staff access</strong></button>
         <div id="accountRequestPanel" class="account-request-panel" hidden>
-          <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request an SPI account</h3><p>Submit your details. An SPI administrator will review your request and decide which access role is appropriate.</p></div>
+          <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request Staff Access</h3><p>Complete the form below. An SPI administrator will review your details and requested access.</p></div>
           <form id="accountRequestForm" onsubmit="submitAccountRequest(event)">
             <label class="request-field">Full name<input name="full_name" type="text" maxlength="150" autocomplete="name" required></label>
             <label class="request-field">SPI email address<input name="email" type="email" maxlength="255" placeholder="name@spi.edu.au" autocomplete="email" required></label>
@@ -54,7 +54,7 @@
             <label class="request-field">Requested access role<select name="requested_role" required><option value="">Select a role</option><option value="course_coord">Course Coordinator</option><option value="unit_coord">Unit Coordinator</option><option value="admin">Administrator</option></select></label>
             <label class="request-field">Reason for access<textarea name="reason" rows="3" maxlength="1000" required></textarea></label>
             <div id="accountRequestMessage" class="account-request-message" role="status"></div>
-            <button class="btn btn-primary auth-microsoft-btn" type="submit">Submit access request</button>
+            <button class="btn btn-primary auth-microsoft-btn" type="submit">Submit Staff Access Request</button>
           </form>
           <button type="button" class="auth-request-back" onclick="toggleAccountRequest(false)">← Back to sign in</button>
         </div>
@@ -92,7 +92,7 @@
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-campus-mark" aria-hidden="true"><span>SPI</span><small>SYDNEY POLYTECHNIC INSTITUTE</small></div>
-      <div class="sidebar-system-label">Curriculum Management System<br>Version 1.0</div>
+      <div class="sidebar-system-label">SPI Curriculum Management<br>Version 1.0</div>
     </div>
   </aside>
 
@@ -113,7 +113,7 @@
         <div class="welcome-copy">
           <div class="eyebrow">WELCOME TO SPI</div>
           <h1 id="dashboardWelcome">Curriculum Management Dashboard</h1>
-          <p>Manage unit outlines, review changes and maintain curriculum standards.</p>
+          <p>Manage course information, maintain unit outlines and oversee curriculum approval processes.</p>
         </div>
         <div class="welcome-campus-art" aria-hidden="true">
           <div class="campus-sun"></div><div class="campus-building"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -131,11 +131,11 @@
       <div class="dashboard-content-grid">
         <section class="dashboard-panel courses-panel" id="courseSection">
           <div class="panel-heading">
-            <div><div class="eyebrow">ACADEMIC CATALOGUE</div><h2>My Courses</h2><p>Full course list — open and manage unit outlines.</p></div>
+            <div><div class="eyebrow">ACADEMIC CATALOGUE</div><h2>My Courses</h2><p>View your courses and open their unit outlines.</p></div>
             <div class="dashboard-actions" id="dashboardActions">
               <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
-              <label class="btn btn-soft import-label" id="importLabel">Import JSON<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
-              <button class="btn btn-outline" onclick="exportAllCourses()">Export All</button>
+              <label class="btn btn-soft import-label" id="importLabel">Import Course Data<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
+              <button class="btn btn-outline" onclick="exportAllCourses()">Export Course Data</button>
             </div>
           </div>
           <div id="courseGrid" class="course-grid"></div>
@@ -149,7 +149,7 @@
               <div class="approval-summary-row"><span class="summary-dot approved-dot"></span><span>Approved</span><strong id="summaryApproved">0</strong></div>
               <div class="approval-summary-row"><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="summaryRejected">0</strong></div>
             </div>
-            <div class="approval-note"><span>i</span><p id="approvalSummaryNote">Approval requests are reviewed by the authorised approver.</p></div>
+            <div class="approval-note"><span>i</span><p id="approvalSummaryNote">Submitted changes are reviewed by the authorised approver.</p></div>
           </section>
 
           <section class="dashboard-panel workflow-panel">
@@ -168,7 +168,7 @@
       <div class="dashboard-bottom-grid">
         <section class="dashboard-panel activity-panel">
           <div class="panel-heading compact-heading"><div><div class="eyebrow">LATEST UPDATES</div><h2>Recent Activity</h2></div><button class="panel-link" onclick="openChangeRequestsScreen()">View Requests →</button></div>
-          <div id="dashboardActivity" class="activity-list"><div class="activity-empty">Activity will appear here when courses are updated or requests are submitted.</div></div>
+          <div id="dashboardActivity" class="activity-list"><div class="activity-empty">Updates will appear here when courses are changed or approval requests are submitted.</div></div>
         </section>
         <section class="dashboard-panel overview-panel" id="curriculumOverview">
           <div class="panel-heading compact-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Curriculum Overview</h2></div></div>
@@ -180,7 +180,7 @@
               <div><span class="summary-dot rejected-dot"></span><span>Rejected</span><strong id="overviewRejected">0</strong></div>
             </div>
           </div>
-          <div class="overview-footnote">Based on approval requests currently available in this workspace.</div>
+          <div class="overview-footnote">Summary of approval requests recorded in this workspace.</div>
         </section>
       </div>
     </main>
@@ -205,16 +205,14 @@
       <div>
         <h1>Change Requests</h1>
         <p>
-          Requests submitted by Course & Unit Coordinators. The actual review and change is handled
-          by the backend workflow system — this view reflects their status, and lets an Administrator
-          open the unit outline if a change needs applying here in the meantime.
+          Review change requests submitted by Course Coordinators and Unit Coordinators. Administrators can open the related unit outline when a requested change needs to be applied.
         </p>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2>Pending Requests</h2>
+        <h2>Awaiting Review</h2>
         <span id="crPendingCount" class="badge">0</span>
       </div>
       <div id="crPendingList"></div>
@@ -222,7 +220,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2>Recently Resolved</h2>
+        <h2>Recently Reviewed</h2>
       </div>
       <div id="crReviewedList"></div>
     </div>
@@ -253,7 +251,7 @@
       </div>
       <div class="full">
         <label for="newDescription">Description</label>
-        <textarea id="newDescription" rows="3" placeholder="Short course description"></textarea>
+        <textarea id="newDescription" rows="3" placeholder="Enter a brief course description"></textarea>
       </div>
     </div>
     </div>
@@ -267,7 +265,7 @@
 
 <div id="changeRequestModal" class="modal-backdrop">
   <div class="modal">
-    <h2>Request a Change</h2>
+    <h2>Submit a Change Request</h2>
     <div class="modal-body">
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
       Use this if the change you need falls outside what you're able to edit directly
@@ -283,28 +281,28 @@
       </div>
       <div class="full">
         <label for="crDetails">Requested Change</label>
-        <textarea id="crDetails" rows="3" placeholder="Describe exactly what should change..."></textarea>
+        <textarea id="crDetails" rows="3" placeholder="Describe the change you are requesting..."></textarea>
       </div>
       <div class="full">
         <label for="crReason">Reason (optional)</label>
-        <textarea id="crReason" rows="2" placeholder="Why is this change needed?"></textarea>
+        <textarea id="crReason" rows="2" placeholder="Explain why this change is required..."></textarea>
       </div>
       <div class="full">
         <label for="crApproverEmail">Send approval email to</label>
         <input id="crApproverEmail" type="email" placeholder="approver@spi.edu.au">
       </div>
       <div class="full">
-        <button type="button" class="btn btn-outline cr-add-btn" onclick="addChangeRequestToQueue()">Add to Request List</button>
+        <button type="button" class="btn btn-outline cr-add-btn" onclick="addChangeRequestToQueue()">Add Change to List</button>
       </div>
       <div class="full">
         <div id="crQueueList" class="cr-queue-list"></div>
-        <div id="crQueueEmpty" class="cr-queue-empty">No changes queued yet — fill in the fields above and click "Add to Request List", or just describe one change and submit directly.</div>
+        <div id="crQueueEmpty" class="cr-queue-empty">No changes queued yet — fill in the fields above and click "Add Change to List", or just describe one change and submit directly.</div>
       </div>
     </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-warning" onclick="closeChangeRequestModal()">Cancel</button>
-      <button class="btn btn-success" id="crSubmitBtn" onclick="submitChangeRequest()">Submit Request</button>
+      <button class="btn btn-success" id="crSubmitBtn" onclick="submitChangeRequest()">Submit Change Request</button>
     </div>
   </div>
 </div>
@@ -694,7 +692,7 @@ SPI Student Code of Conduct: https://www.spi.edu.au/policies/conduct</textarea>
         <div class="buttons">
             <button class="btn btn-success" id="saveOutlineBtn" onclick="saveChanges()">Save Outline Changes</button>
             <button class="btn btn-primary" onclick="print_pdf()">Export / Print PDF</button>
-            <button class="btn btn-outline" id="requestChangeBtn" onclick="openChangeRequestModal()">Request a Change</button>
+            <button class="btn btn-outline" id="requestChangeBtn" onclick="openChangeRequestModal()">Submit a Change Request</button>
             <button class="btn btn-warning" onclick="returnToDashboard()">Back</button>
         </div>
     </div>
