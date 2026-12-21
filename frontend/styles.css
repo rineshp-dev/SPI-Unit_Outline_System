@@ -2392,3 +2392,10 @@ table td {
     }
     #loginScreen .auth-card h2 { font-size:25px; }
 }
+
+
+/* The SPI logo is wide (crest plus wording): give it room and never crop it. */
+.brand-mark, .logo-box { width:130px !important; height:54px !important; flex:0 0 130px; background:#fff; padding:5px 8px; border-radius:8px; }
+.brand-mark img, .logo-box img { width:100%; height:100%; object-fit:contain !important; }
+#loginScreen .auth-topbar-logo { width:190px; flex-basis:190px; }
+@media (max-width:680px) { #loginScreen .auth-topbar-logo { width:130px; flex-basis:130px; } }
