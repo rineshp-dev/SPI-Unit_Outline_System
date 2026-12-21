@@ -294,27 +294,111 @@ async function loadDashboard() {
     renderDashboardMetrics(courses);
 }
 
-/* Dashboard figures use data already loaded by the existing course
-   and change-request flows. Active staff is intentionally not shown:
-   this project does not currently expose an active-staff API. */
+/* Dashboard figures are calculated from the live course list and the
+   change-request records already maintained by the existing workflow. */
 function renderDashboardMetrics(courses) {
     const requests = getChangeRequestsStore();
-    const pending = requests.filter(request => String(request.status || "").toLowerCase() === "pending").length;
-    const approved = requests.filter(request => String(request.status || "").toLowerCase() === "approved").length;
+    const count = status => requests.filter(request =>
+        String(request.status || "").toLowerCase() === status
+    ).length;
+    const pending = count("pending");
+    const approved = count("approved");
+    const rejected = count("rejected");
+    const total = requests.length;
 
     const values = {
         metricCourses: courses.length,
-        metricOutlines: courses.length,
         metricPending: pending,
         metricApproved: approved,
+        metricRejected: rejected,
         crNavBadge: pending,
-        sidebarRequestCount: pending
+        sidebarRequestCount: pending,
+        topbarRequestBadge: pending,
+        summaryPending: pending,
+        summaryApproved: approved,
+        summaryRejected: rejected,
+        overviewTotal: total,
+        overviewApproved: approved,
+        overviewPending: pending,
+        overviewRejected: rejected
     };
-
     Object.entries(values).forEach(([id, value]) => {
         const element = document.getElementById(id);
         if (element) element.textContent = value;
     });
+
+    const note = document.getElementById("approvalSummaryNote");
+    if (note) note.textContent = pending
+        ? pending + (pending === 1 ? " request is" : " requests are") + " awaiting an approval decision."
+        : "There are no pending requests at the moment.";
+
+    const donut = document.getElementById("overviewDonut");
+    if (donut) {
+        const approvedEnd = total ? approved / total * 100 : 0;
+        const pendingEnd = total ? (approved + pending) / total * 100 : 0;
+        donut.style.background = total
+            ? `conic-gradient(#23945f 0% ${approvedEnd}%, #e6a23b ${approvedEnd}% ${pendingEnd}%, #d95b5b ${pendingEnd}% 100%)`
+            : "conic-gradient(#e8edf4 0% 100%)";
+    }
+    renderDashboardActivity(courses, requests);
+}
+
+function renderDashboardActivity(courses, requests) {
+    const host = document.getElementById("dashboardActivity");
+    if (!host) return;
+    const activity = [];
+
+    requests.forEach(request => {
+        const status = String(request.status || "pending").toLowerCase();
+        activity.push({
+            date: request.reviewedAt || request.createdAt,
+            icon: status === "approved" ? "✓" : status === "rejected" ? "×" : "⇄",
+            tone: status,
+            title: status === "pending" ? "Approval request submitted" :
+                status === "approved" ? "Approval granted" : "Request rejected",
+            detail: (request.courseCode || "Course") + " · " + (request.requestedBy || "Staff member")
+        });
+    });
+
+    courses.forEach(course => {
+        (course.versionHistory || []).forEach(version => activity.push({
+            date: version.savedAt,
+            icon: "▤",
+            tone: "updated",
+            title: "Unit outline updated",
+            detail: (course.code || "Course") + " · " + (version.note || version.label || "Version saved")
+        }));
+    });
+
+    activity.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    const latest = activity.slice(0, 5);
+    host.innerHTML = latest.length ? latest.map(item => `
+      <div class="activity-item">
+        <span class="activity-icon activity-${escapeHtml(item.tone)}">${escapeHtml(item.icon)}</span>
+        <div class="activity-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></div>
+        <time>${escapeHtml(item.date ? formatDateTime(item.date) : "Date unavailable")}</time>
+      </div>
+    `).join("") : '<div class="activity-empty">No recent activity is recorded yet. Submitted requests and saved outline versions will appear here.</div>';
+}
+
+function scrollDashboardTo(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openDashboardVersionHistory() {
+    const courses = getCoursesStore();
+    if (!courses.length) {
+        showToast("Open a course first to view its version history.");
+        scrollDashboardTo("courseSection");
+        return;
+    }
+    openCourse(courses[0].id);
+    showToast("Use the Version History control in the unit outline to view saved versions.");
+}
+
+function showStaffManagementInfo() {
+    showToast("Staff accounts and application roles are managed through Microsoft Entra ID.");
 }
 
 function fetchUserCourses(userId) {
@@ -329,48 +413,34 @@ function fetchUserCourses(userId) {
 
 function renderCourses(courses) {
     const grid = document.getElementById("courseGrid");
-
     if (!courses.length) {
-        // Two very different situations, two different messages. Telling
-        // someone "No courses yet" when the database is actually
-        // unreachable sends them looking for the wrong problem.
         grid.innerHTML = backendCoursesLoaded
-            ? `<div class="empty-state">
-                 <h3>No courses yet</h3>
-                 <p>Add a course to begin managing its unit outline.</p>
-               </div>`
-            : `<div class="empty-state">
-                 <h3>Could not load courses from the database</h3>
-                 <p>The course list lives in the <code>courses</code> table in MySQL.
-                    Check that the app is running with <code>DB_HOST</code>,
-                    <code>DB_USER</code>, <code>DB_PASSWORD</code> and
-                    <code>DB_NAME</code> set in its <code>.env</code> file, then reload.</p>
-               </div>`;
+            ? `<div class="empty-state course-empty"><h3>No courses yet</h3><p>Add a course to begin managing its unit outline.</p></div>`
+            : `<div class="empty-state course-empty"><h3>Could not load courses from the database</h3><p>The course list lives in the <code>courses</code> table in MySQL. Check your database connection and reload.</p></div>`;
         return;
     }
 
     const user = getCurrentUser();
     const isAdmin = user && user.role === "admin";
-
     grid.innerHTML = courses.map(course => `
-      <article class="course-card">
-        <div class="course-code">${escapeHtml(course.code)}</div>
-        <h3>${escapeHtml(course.name)}</h3>
-        <p>${escapeHtml(course.description || "Unit outline available for this course.")}</p>
-        <div class="course-meta">
-          <span>${escapeHtml(course.semester || "Current semester")}</span>
-          <span>Starts ${formatStartDate(course.startDate)}</span>
-          <span>Unit Outline</span>
+      <article class="course-row">
+        <div class="course-avatar">${escapeHtml(String(course.code || "SPI").slice(0, 3))}</div>
+        <div class="course-main-info">
+          <span class="course-row-code">${escapeHtml(course.code)}</span>
+          <h3>${escapeHtml(course.name)}</h3>
+          <p>${escapeHtml(course.description || "Unit outline available for this course.")}</p>
         </div>
-        <div class="course-buttons">
+        <div class="course-row-meta">
+          <span><b>▦</b>${escapeHtml(course.semester || "Current semester")}</span>
+          <span><b>◷</b>Starts ${escapeHtml(formatStartDate(course.startDate))}</span>
+        </div>
+        <div class="course-row-actions">
           <button class="btn btn-primary" onclick="openCourse('${course.id}')">Open Outline</button>
-          ${isAdmin ? `<button class="btn btn-outline" onclick="openEditCourseModal('${course.id}')">Edit</button>` : ""}
-          ${isAdmin ? `<button class="btn btn-warning" onclick="deleteCourse('${course.id}')">Delete</button>` : ""}
+          ${isAdmin ? `<button class="btn btn-edit" onclick="openEditCourseModal('${course.id}')">Edit</button><button class="btn btn-delete" onclick="deleteCourse('${course.id}')">Delete</button>` : ""}
         </div>
       </article>
     `).join("");
 }
-
 let courseModalEditingId = null; // null = "Add" mode, otherwise the course id being edited
 
 function openAddCourseModal() {
