@@ -1717,7 +1717,7 @@ function exportCourseData(courseId, format = "json") {
    the first. One ZIP always arrives, and extracting it gives the
    separate files. */
 async function exportAllCourses() {
-    showToast("Preparing export…");
+    showToast("Preparing your course data export…");
 
     try {
         const response = await fetch("/dashboard/api/courses/export", {
@@ -1753,7 +1753,7 @@ async function exportAllCourses() {
         a.click();
         URL.revokeObjectURL(url);
 
-        showToast("Courses exported — one JSON file per course inside the ZIP");
+        showToast("Course data exported successfully. The ZIP file contains one JSON file per course.");
     } catch (err) {
         console.error("Could not export the courses:", err);
         showToast(`Could not export the courses — ${err.message}`, "error");
@@ -2106,15 +2106,15 @@ async function submitAccountRequest(event) {
     try {
         const response=await fetch("/api/account-requests",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
         const data=await response.json();
-        if(!response.ok) throw new Error(data.error||"Your request could not be submitted.");
-        form.reset(); message.textContent="Your request has been submitted. An SPI administrator will review it.";
+        if(!response.ok) throw new Error(data.error||"Your staff access request could not be submitted. Please try again.");
+        form.reset(); message.textContent="Your staff access request has been submitted. An SPI administrator will review it.";
     } catch(error) {
         message.className="account-request-message error"; message.textContent=error.message;
     } finally {button.disabled=false;button.textContent="Submit access request";}
 }
 async function openAccountRequests() {
     const user=getCurrentUser();
-    if(!user||user.role!=="admin"){showToast("Only an Administrator can review account requests.","error");return;}
+    if(!user||user.role!=="admin"){showToast("Only an Administrator can review staff access requests.","error");return;}
     showScreen("accountRequestsScreen"); await loadAccountRequests();
 }
 async function loadAccountRequests() {
@@ -2123,7 +2123,7 @@ async function loadAccountRequests() {
     list.innerHTML='<div class="empty-state">Loading account requests…</div>';
     try {
         const response=await fetch("/api/admin/account-requests",{credentials:"same-origin"});
-        const data=await response.json(); if(!response.ok)throw new Error(data.error||"Could not load requests.");
+        const data=await response.json(); if(!response.ok)throw new Error(data.error||"Unable to load staff access requests. Please try again.");
         const pending=data.requests.filter(r=>r.status==="Pending");
         const badge=document.getElementById("accountRequestCount"); if(badge)badge.textContent=String(pending.length);
         if(!data.requests.length){list.innerHTML='<div class="empty-state"><h3>No account requests</h3><p>New staff requests will appear here.</p></div>';return;}
@@ -2134,8 +2134,8 @@ async function reviewAccountRequest(id,status) {
     const note=status==="Rejected"?prompt("Enter a reason for rejection (optional):")||"": "Approved by administrator";
     try {
         const response=await fetch("/api/admin/account-requests/"+id,{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({status,review_note:note})});
-        const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not update request.");
-        showToast(status==="Approved"?"Request approved. Assign the approved role to this staff member in Microsoft Entra ID.":"Request rejected.");
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to update the staff access request. Please try again.");
+        showToast(status==="Approved"?"The request has been approved. Assign the approved role to this staff member in Microsoft Entra ID to complete access setup.":"The staff access request has been declined.");
         await loadAccountRequests();
     }catch(error){showToast(error.message,"error");}
 }
