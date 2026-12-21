@@ -20,7 +20,7 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 .dd-bell .dd-badge { position:absolute; top:-6px; right:16px; }
 .dd-avatar { width:42px; height:42px; border-radius:50%; background:#33415f; color:#fff; display:grid; place-items:center; font-size:22px; }
 .dd-who strong, .dd-who span { display:block; line-height:1.4; font-size:15px; }
-.dd-hero { min-height:173px; padding:16px 40px; background:linear-gradient(90deg,#eef5ff 0%,#eef5ff 45%,rgba(238,245,255,0) 72%), url("https://media.licdn.com/dms/image/v2/D4E05AQGEfCVCBAmgaw/videocover-high/B4EaIQCmDHJABM-/0/1795565447577?e=2147483647&v=beta&t=BVOXu4Cvp_NOZdSQbaWwUy1aYYnWLeYi3MmOg9v8mhg") right center / 55% auto no-repeat, #cfe3fb; }
+.dd-hero { min-height:173px; padding:16px 40px; background:linear-gradient(90deg,#eef5ff,#cfe3fb 60%,#9fc4f2); }
 .dd-hero h1 { font-size:44px; line-height:1.35; letter-spacing:-1px; color:#081a45; }
 .dd-hero h2 { font-size:25px; font-weight:500; line-height:1.5; }
 .dd-hero p { font-size:18px; margin-top:4px; }
@@ -83,7 +83,7 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 .dd-system code { background:#e8f0fd; border-radius:6px; padding:3px 8px; font-weight:700; color:#0b2f6e; }
 .dd-online { color:#1f9d55; font-weight:700; } .dd-offline { color:#dc3545; font-weight:700; }
 .dd-motto { background:linear-gradient(180deg,#eaf2ff,#cfe0fb); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:16px; color:#0b2f6e; }
-.dd-motto .dd-i { width:56px; height:56px; }
+.dd-motto img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; }
 .dd-motto strong { font-size:21px; line-height:1.3; }
 .dd-motto span { font-size:13px; }
 @media (max-width:1450px) {
