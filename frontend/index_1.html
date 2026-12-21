@@ -13,25 +13,47 @@
 
 <!-- LOGIN SCREEN -->
 <section id="loginScreen" class="screen active">
-  <div class="auth-screen">
-    <div class="auth-card">
-      <div class="auth-logo"><img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="SPI logo"></div>
-      <h1>Unit Outline Management</h1>
-      <p>Sign in to access your enrolled courses and unit outlines.</p>
-      <div id="loginError" class="auth-error"></div>
-      <a class="btn btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; text-decoration:none;" href="/login">
-        Sign in with Microsoft
-      </a>
-      <div id="devLoginPanel" style="display:none; margin-top:20px; padding-top:18px; border-top:1px dashed var(--border);">
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Dev mode — Microsoft login isn't configured yet
-        </p>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <a class="btn btn-outline" href="/dev-login/admin">Continue as Administrator</a>
-          <a class="btn btn-outline" href="/dev-login/course_coord">Continue as Course Coordinator</a>
-          <a class="btn btn-outline" href="/dev-login/unit_coord">Continue as Unit Coordinator</a>
+  <div class="auth-screen auth-split">
+    <div class="auth-brand-panel">
+      <div class="auth-brand-content">
+        <div class="auth-brand-logo">
+          <img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="Sydney Polytechnic Institute logo">
+        </div>
+        <div class="auth-brand-kicker">SYDNEY POLYTECHNIC INSTITUTE</div>
+        <h1>Shape the future<br>of learning.</h1>
+        <p>A central place to manage courses, unit outlines and academic approvals across SPI.</p>
+        <div class="auth-brand-divider"></div>
+        <div class="auth-brand-footer">CURRICULUM MANAGEMENT SYSTEM <span>•</span> SPI</div>
+      </div>
+      <div class="auth-brand-decoration auth-decoration-one"></div>
+      <div class="auth-brand-decoration auth-decoration-two"></div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-logo">
+          <img src="https://spi.nsw.edu.au/wp-content/uploads/2026/08/cropped-SPI-Logo_Primary_Color-scaled-1.png" alt="SPI logo">
+        </div>
+        <div class="auth-form-kicker">WELCOME BACK</div>
+        <h2>Sign in to SPI</h2>
+        <p class="auth-intro">Access your courses and manage unit outlines securely.</p>
+        <div id="loginError" class="auth-error"></div>
+        <a class="btn btn-primary auth-microsoft-btn" href="/login">
+          <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Sign in with Microsoft</span>
+          <span class="auth-button-arrow" aria-hidden="true">→</span>
+        </a>
+        <div class="auth-security-note"><span aria-hidden="true">▣</span> Secure sign-in using your SPI Microsoft account</div>
+        <div id="devLoginPanel" class="auth-dev-panel" style="display:none;">
+          <p>Development mode — Microsoft login isn't configured yet.</p>
+          <div class="auth-dev-links">
+            <a class="btn btn-outline" href="/dev-login/admin">Continue as Administrator</a>
+            <a class="btn btn-outline" href="/dev-login/course_coord">Continue as Course Coordinator</a>
+            <a class="btn btn-outline" href="/dev-login/unit_coord">Continue as Unit Coordinator</a>
+          </div>
         </div>
       </div>
+      <div class="auth-copyright">© Sydney Polytechnic Institute</div>
     </div>
   </div>
 </section>
