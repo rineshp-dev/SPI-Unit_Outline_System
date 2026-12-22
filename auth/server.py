@@ -87,7 +87,9 @@ def dev_login(role):
 @auth_bp.route("/login")
 def login():
     state = LoginStateStore.issue_state()
-    login_url = MicrosoftAuthHandler().get_login_url(state)
+    login_url = MicrosoftAuthHandler().get_login_url(
+        state, login_hint=request.args.get("login_hint") or None
+    )
     return redirect(login_url)
 
 
