@@ -28,23 +28,3 @@
   #loginScreen .auth-form-panel { padding:26px 20px 32px; }
   #loginScreen .auth-mobile-logo img { width:190px; }
 }
-
- 
-/* Form positioning update: keep the left visual panel unchanged. */
-@media (min-width:861px) {
-  #loginScreen .auth-form-panel {
-    align-items:flex-end;
-    padding-left:28px;
-    padding-right:clamp(32px,5vw,76px);
-  }
-  #loginScreen .auth-card {
-    width:min(100%,440px);
-  }
-}
-@media (max-width:860px) {
-  #loginScreen .auth-form-panel {
-    align-items:center;
-    padding-left:20px;
-    padding-right:20px;
-  }
-}
