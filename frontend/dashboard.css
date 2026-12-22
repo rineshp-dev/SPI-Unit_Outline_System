@@ -20,7 +20,7 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 .dd-bell .dd-badge { position:absolute; top:-6px; right:16px; }
 .dd-avatar { width:42px; height:42px; border-radius:50%; background:#33415f; color:#fff; display:grid; place-items:center; font-size:25px; }
 .dd-who strong, .dd-who span { display:block; line-height:1.4; font-size:17px; }
-.dd-hero { min-height:173px; padding:16px 40px; background:url("images/campus.jpg") right center / auto 100% no-repeat, linear-gradient(90deg,#eef5ff,#cfe3fb 60%,#9fc4f2); }
+.dd-hero { min-height:173px; padding:16px 40px; background:linear-gradient(90deg,#eef5ff,#cfe3fb 60%,#9fc4f2); }
 .dd-hero h1 { font-size:49px; line-height:1.35; letter-spacing:-1px; color:#081a45; }
 .dd-hero h2 { font-size:28px; font-weight:500; line-height:1.5; }
 .dd-hero p { font-size:20px; margin-top:4px; }
