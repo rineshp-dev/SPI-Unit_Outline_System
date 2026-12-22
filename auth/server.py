@@ -203,3 +203,106 @@ def api_session():
         # if they end up named differently.
         "role": role,
     })
+
+
+# ---------------------------------------------------------------------
+# Staff account access requests. Requests do not create local accounts
+# or grant roles; an administrator must assign approved roles in Entra ID.
+# ---------------------------------------------------------------------
+def _account_request_connection():
+    from shared.retrieve_database import _get_connection
+    return _get_connection()
+
+
+def _current_auth_user():
+    sid = request.cookies.get("session_id")
+    session = SessionManager.get_session(sid) if sid else None
+    return session.get("user") if session else None
+
+
+def _is_admin_session(user):
+    return bool(user and UserRole(user).get_role() == "admin")
+
+
+@auth_bp.route("/api/account-requests", methods=["POST"])
+def submit_account_request():
+    data = request.get_json(silent=True) or {}
+    full_name = str(data.get("full_name", "")).strip()
+    email = str(data.get("email", "")).strip().lower()
+    staff_id = str(data.get("staff_id", "")).strip()
+    requested_role = str(data.get("requested_role", "")).strip()
+    reason = str(data.get("reason", "")).strip()
+    if not all([full_name, email, staff_id, requested_role, reason]):
+        return jsonify({"error": "Please complete every field."}), 400
+    if len(full_name) > 150 or len(email) > 255 or len(staff_id) > 80 or len(reason) > 1000:
+        return jsonify({"error": "One or more fields are too long."}), 400
+    if "@" not in email or email.startswith("@") or email.endswith("@"):
+        return jsonify({"error": "Enter a valid email address."}), 400
+    if requested_role not in ("course_coord", "unit_coord", "admin"):
+        return jsonify({"error": "Select a valid access role."}), 400
+    conn = _account_request_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """INSERT INTO account_access_requests
+               (full_name, email, staff_id, requested_role, reason, status)
+               VALUES (%s, %s, %s, %s, %s, 'Pending')""",
+            (full_name, email, staff_id, requested_role, reason),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    return jsonify({"success": True, "message": "Request submitted for administrator review."}), 201
+
+
+@auth_bp.route("/api/admin/account-requests", methods=["GET"])
+def list_account_requests():
+    user = _current_auth_user()
+    if not _is_admin_session(user):
+        return jsonify({"error": "Administrator access required."}), 403
+    conn = _account_request_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """SELECT request_id, full_name, email, staff_id, requested_role,
+                      reason, status, review_note, created_at
+               FROM account_access_requests ORDER BY created_at DESC"""
+        )
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
+    for row in rows:
+        if row.get("created_at"):
+            row["created_at"] = row["created_at"].isoformat(sep=" ", timespec="minutes")
+    return jsonify({"requests": rows})
+
+
+@auth_bp.route("/api/admin/account-requests/<int:request_id>", methods=["PATCH"])
+def review_account_request(request_id):
+    user = _current_auth_user()
+    if not _is_admin_session(user):
+        return jsonify({"error": "Administrator access required."}), 403
+    data = request.get_json(silent=True) or {}
+    status = data.get("status")
+    note = str(data.get("review_note", "")).strip()[:1000]
+    if status not in ("Approved", "Rejected"):
+        return jsonify({"error": "Choose Approved or Rejected."}), 400
+    conn = _account_request_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """UPDATE account_access_requests
+               SET status=%s, review_note=%s, reviewed_by=%s, reviewed_at=NOW()
+               WHERE request_id=%s AND status='Pending'""",
+            (status, note, (user or {}).get("email", "unknown"), request_id),
+        )
+        conn.commit()
+        updated = cursor.rowcount
+    finally:
+        conn.close()
+    if not updated:
+        return jsonify({"error": "Request not found or has already been reviewed."}), 404
+    return jsonify({"success": True, "status": status})

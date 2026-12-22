@@ -6,75 +6,169 @@
 <title>SPI Unit Outline Management System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="login.css">
 </head>
 <body>
 
 <!-- LOGIN SCREEN -->
 <section id="loginScreen" class="screen active">
-  <div class="auth-screen">
-    <div class="auth-card">
-      <div class="auth-logo"><img src="data:image/jpeg;base64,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" alt="SPI logo"></div>
-      <h1>Unit Outline Management</h1>
-      <p>Sign in to access your enrolled courses and unit outlines.</p>
-      <div id="loginError" class="auth-error"></div>
-      <a class="btn btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; text-decoration:none;" href="/login">
-        Sign in with Microsoft
-      </a>
-      <div id="devLoginPanel" style="display:none; margin-top:20px; padding-top:18px; border-top:1px dashed var(--border);">
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Dev mode — Microsoft login isn't configured yet
-        </p>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <a class="btn btn-outline" href="/dev-login/admin">Continue as Administrator</a>
-          <a class="btn btn-outline" href="/dev-login/course_coord">Continue as Course Coordinator</a>
-          <a class="btn btn-outline" href="/dev-login/unit_coord">Continue as Unit Coordinator</a>
+  <div class="auth-screen auth-split">
+    <div class="auth-brand-panel auth-topbar">
+      <img class="auth-photo" src="images/login-collage.jpg" alt="The SPI graduation mascot on stage">
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-mobile-logo">
+        <img src="images/spi-logo.png" alt="SPI logo">
+      </div>
+      <div class="auth-card">
+        <h2>Sign in to your account</h2>
+        <button type="button" class="auth-help-link" onclick="toggleAccountRequest(true)">Need help?</button>
+        <p class="auth-intro">Use your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
+        <div id="loginError" class="auth-error"></div>
+        <a class="btn btn-primary auth-microsoft-btn" href="/login">
+          <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Sign in with Microsoft</span>
+          <span class="auth-button-arrow" aria-hidden="true">→</span>
+        </a>
+        <div class="auth-security-note"><span aria-hidden="true">▣</span> Secure sign-in using your SPI Microsoft account</div>
+        <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">New to the portal? <strong>Request staff access</strong></button>
+        <div id="accountRequestPanel" class="account-request-panel" hidden>
+          <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request Staff Access</h3><p>Complete the form below. An SPI administrator will review your details and requested access.</p></div>
+          <form id="accountRequestForm" onsubmit="submitAccountRequest(event)">
+            <label class="request-field">Full name<input name="full_name" type="text" maxlength="150" autocomplete="name" required></label>
+            <label class="request-field">SPI email address<input name="email" type="email" maxlength="255" placeholder="name@spi.edu.au" autocomplete="email" required></label>
+            <label class="request-field">Staff ID<input name="staff_id" type="text" maxlength="80" required></label>
+            <label class="request-field">Requested access role<select name="requested_role" required><option value="">Select a role</option><option value="course_coord">Course Coordinator</option><option value="unit_coord">Unit Coordinator</option><option value="admin">Administrator</option></select></label>
+            <label class="request-field">Reason for access<textarea name="reason" rows="3" maxlength="1000" required></textarea></label>
+            <div id="accountRequestMessage" class="account-request-message" role="status"></div>
+            <button class="btn btn-primary auth-microsoft-btn" type="submit">Submit Staff Access Request</button>
+          </form>
+          <button type="button" class="auth-request-back" onclick="toggleAccountRequest(false)">← Back to sign in</button>
+        </div>
+        <div id="devLoginPanel" class="auth-dev-panel" style="display:none;">
+          <p>Development mode — Microsoft login isn't configured yet.</p>
+          <div class="auth-dev-links">
+            <a class="btn btn-outline" href="/dev-login/admin">Continue as Administrator</a>
+            <a class="btn btn-outline" href="/dev-login/course_coord">Continue as Course Coordinator</a>
+            <a class="btn btn-outline" href="/dev-login/unit_coord">Continue as Unit Coordinator</a>
+          </div>
         </div>
       </div>
+      <div class="auth-copyright">© Sydney Polytechnic Institute</div>
     </div>
   </div>
 </section>
 
-<!-- DASHBOARD SCREEN -->
-<section id="dashboardScreen" class="screen">
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand"><div class="brand-mark"><img src="data:image/jpeg;base64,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" alt="SPI logo"></div><span>Unit Outline Management</span></div>
-      <div class="user-actions">
-        <span id="userRolePill" class="user-pill" style="background:#0f172a;color:#fff;"></span>
-        <span id="userPill" class="user-pill"></span>
-        <button class="btn btn-warning" onclick="logoutUser()">Logout</button>
+<!-- SPI CURRICULUM MANAGEMENT DASHBOARD -->
+<section id="dashboardScreen" class="screen curriculum-screen dd">
+  <aside class="dd-side">
+    <div class="dd-logo"><img src="images/spi-logo.png" alt="SPI — Sydney Polytechnic Institute"></div>
+    <nav class="dd-nav" aria-label="Main navigation">
+      <button type="button" class="dd-link" data-view="home" onclick="showDeanView('home')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Dashboard</span></button>
+      <button type="button" class="dd-link" data-view="courses" onclick="showDeanView('courses')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 013 3v13a3 3 0 00-3-2H2zM22 4h-7a3 3 0 00-3 3v13a3 3 0 013-2h7z"/></svg><span>Unit Outlines</span><b class="dd-chev">›</b></button>
+      <button type="button" class="dd-link" data-view="requests" onclick="showDeanView('requests')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6zm-1 14l6-6-1.5-1.5L11 13l-2.5-2.5L7 12z"/></svg><span>Approval Requests</span><span class="dd-badge" data-pending-badge>0</span></button>
+      <button type="button" class="dd-link" data-view="courses" onclick="showDeanView('courses')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1 9l11 5 9-4v6h2V9zM6 13v4c3 3 9 3 12 0v-4l-6 3z"/></svg><span>Courses</span></button>
+      <button type="button" class="dd-link" data-view="users" onclick="showStaffManagementInfo()"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><circle cx="4.5" cy="9" r="2.5"/><circle cx="19.5" cy="9" r="2.5"/><path d="M6 20v-3c0-3 3-5 6-5s6 2 6 5v3zM0 19v-2c0-2 2-4 5-4l1 .2C5 14 4 15.500 4 17v2zm24 0v-2c0-2-2-4-5-4l-1 .2c1 .8 2 2.300 2 3.800v2z"/></svg><span>Users &amp; Roles</span></button>
+      <button type="button" class="dd-link" data-view="reports" onclick="showDeanView('home');scrollDashboardTo('curriculumOverview')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h4v10H3zm7-8h4v18h-4zm7 5h4v13h-4z"/></svg><span>Reports</span></button>
+      <button type="button" class="dd-link" data-view="settings" onclick="showToast('Settings are not available yet.')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.600.7 2.500-1.800 2.800 2.800-1.800 2.500.7 1.600 3 .5v4l-3 .5-.7 1.600 1.800 2.500-2.800 2.800-2.500-1.800-1.600.7-.5 3h-4l-.5-3-1.600-.7-2.500 1.800-2.800-2.800 1.800-2.500-.7-1.600-3-.5v-4l3-.5.7-1.600-1.800-2.500 2.800-2.800 2.500 1.800 1.600-.7zm2 6.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span>Settings</span></button>
+      <button type="button" class="dd-link" data-view="logout" onclick="logoutUser()"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10v4h-2V5H5v14h6v-2h2v4H3zm13 4l6 5-6 5v-4H9v-2h7z"/></svg><span>Logout</span></button>
+    </nav>
+    <div class="dd-side-foot">Curriculum Management<br>System v1.0</div>
+  </aside>
+
+  <div class="dd-main">
+    <header class="dd-top">
+      <button type="button" class="dd-bell" aria-label="View approval requests" onclick="showDeanView('requests')"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7v5l-2 3v1h18v-1l-2-3V9a7 7 0 00-7-7zm-3 18a3 3 0 006 0z"/></svg><span class="dd-badge" data-pending-badge>0</span></button>
+      <div class="dd-avatar"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>
+      <div class="dd-who"><strong id="userPill"></strong><span id="userRolePill"></span></div><span class="dd-who-caret">&#9662;</span>
+    </header>
+
+    <div class="dd-view" data-view="home">
+      <div class="dd-hero">
+        <h1 id="dashboardWelcome">Welcome</h1>
+        <h2>Curriculum Management System – SPI</h2>
+        <p>Manage unit outlines, review changes and maintain curriculum standards.</p>
       </div>
+      <div class="dd-body">
+        <div class="dd-stats">
+          <article class="dd-stat blue"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 013 3v13a3 3 0 00-3-2H2zM22 4h-7a3 3 0 00-3 3v13a3 3 0 013-2h7z"/></svg></div><div><strong id="metricUnits">—</strong><span>Total Units</span></div></article>
+          <article class="dd-stat green"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></div><div><strong id="metricApproved">—</strong><span>Approved Outlines</span></div></article>
+          <article class="dd-stat orange"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2.500a7.500 7.500 0 110 15 7.500 7.500 0 010-15zM11 7v6l5 3 1-1.700-4-2.300V7z"/></svg></div><div><strong id="metricPending">—</strong><span>Pending Approval</span></div></article>
+          <article class="dd-stat purple"><div class="dd-stat-icon"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><circle cx="4.5" cy="9" r="2.5"/><circle cx="19.5" cy="9" r="2.5"/><path d="M6 20v-3c0-3 3-5 6-5s6 2 6 5v3zM0 19v-2c0-2 2-4 5-4l1 .2C5 14 4 15.500 4 17v2zm24 0v-2c0-2-2-4-5-4l-1 .2c1 .8 2 2.300 2 3.800v2z"/></svg></div><div><strong id="metricStaff">—</strong><span>Active Staff</span></div></article>
+        </div>
+        <div class="dd-row dd-row-mid">
+          <section class="dd-panel" id="curriculumOverview">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h4v10H3zm7-8h4v18h-4zm7 5h4v13h-4z"/></svg><h3>Curriculum Overview</h3></div>
+            <div class="dd-overview">
+              <div class="dd-donut" id="overviewDonut"><div><strong id="overviewTotal">0</strong><span>Units</span></div></div>
+              <ul class="dd-legend" id="overviewLegend"></ul>
+            </div>
+          </section>
+          <section class="dd-panel">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 9v11h14V9zm2 2h3v3H7zm4.500 0h3v3h-3z"/></svg><h3>Approval Workflow</h3></div>
+            <div class="dd-flow">
+              <div><span class="blue"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></span><p>Course Coordinator Request</p></div><b>→</b>
+              <div><span class="purple"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></span><p>Academic Dean Review</p></div><b>→</b>
+              <div><span class="green"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 2-2 3 3 9-9 2 2z"/></svg></span><p>Approved<br>&amp; Published</p></div>
+            </div>
+          </section>
+          <section class="dd-panel dd-pending">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.300 4.500h2.600v7.500h-2.600zm0 9.500h2.600v2.500h-2.600z"/></svg><h3>Pending Approval Requests</h3><button type="button" onclick="showDeanView('requests')">View All →</button></div>
+            <div class="dd-table-wrap"><table><thead><tr><th>Unit Code</th><th>Title</th><th>Requested By</th><th>Date</th><th>Action</th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+          </section>
+        </div>
+        <div class="dd-row dd-row-low">
+          <section class="dd-panel">
+            <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5zm3 9v2h9v-2zm0 4v2h9v-2z"/></svg><h3>Recent Activity</h3><button type="button" onclick="showDeanView('requests')">View All →</button></div>
+            <ul class="dd-activity" id="dashboardActivity"></ul>
+          </section>
+          <section class="dd-panel">
+            <div class="dd-head dd-green"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6zm-1 14l6-6-1.5-1.5L11 13l-2.5-2.5L7 12z"/></svg><h3>System Information</h3></div>
+            <dl class="dd-system">
+              <div><dt>Current Branch</dt><dd><code id="sysBranch">—</code></dd></div>
+              <div><dt>Last Updated</dt><dd id="sysUpdated">—</dd></div>
+              <div><dt>Version</dt><dd id="sysVersion">—</dd></div>
+              <div><dt>Database</dt><dd id="sysDatabase">—</dd></div>
+            </dl>
+          </section>
+          <aside class="dd-motto"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1 9l11 5 9-4v6h2V9zM6 13v4c3 3 9 3 12 0v-4l-6 3z"/></svg><strong>Together for<br>Better Curriculum</strong><span>SPI Curriculum Management<br>– Excellence in Education</span></aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="dd-view dd-body" data-view="courses" hidden>
+      <section class="dd-panel dd-pad" id="courseSection">
+        <div class="section-heading">
+          <div><h2>Courses &amp; Unit Outlines</h2><p id="dashboardSubtitle"></p></div>
+          <div class="dashboard-actions" id="dashboardActions">
+            <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">+ Add Course</button>
+            <label class="btn btn-outline import-label" id="importLabel">Import Course Data<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])"></label>
+            <button class="btn btn-outline" onclick="exportAllCourses()">Export Course Data</button>
+          </div>
+        </div>
+        <div id="courseGrid" class="course-grid"></div>
+      </section>
+    </div>
+
+    <div class="dd-view dd-body" data-view="requests" hidden>
+      <section class="dd-panel dd-pending">
+        <div class="dd-head"><svg class="dd-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.300 4.500h2.600v7.500h-2.600zm0 9.500h2.600v2.500h-2.600z"/></svg><h3>Approval Requests</h3><button type="button" onclick="openChangeRequestsScreen()">My submitted requests →</button></div>
+        <div class="dd-table-wrap"><table><thead><tr><th>Unit Code</th><th>Title</th><th>Requested By</th><th>Date</th><th>Status</th></tr></thead><tbody id="allRequestRows"></tbody></table></div>
+      </section>
     </div>
   </div>
-
-  <main class="dashboard-wrap">
-    <div class="dashboard-head">
-      <div>
-        <h1>My Courses</h1>
-        <p id="dashboardSubtitle">Courses enrolled by the logged-in user.</p>
-      </div>
-      <div class="dashboard-actions" id="dashboardActions">
-        <button class="btn btn-outline" id="changeRequestsBtn" onclick="openChangeRequestsScreen()">Change Requests <span id="crNavBadge" class="badge" style="margin-left:4px;">0</span></button>
-        <button class="btn btn-success" id="addCourseBtn" onclick="openAddCourseModal()">Add Course</button>
-        <label class="btn btn-primary import-label" id="importLabel">
-          Import JSON
-          <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCourseData(this.files[0])">
-        </label>
-        <button class="btn btn-primary" onclick="exportAllCourses()">Export All</button>
-      </div>
-    </div>
-    <div id="courseGrid" class="course-grid"></div>
-
-  </main>
 </section>
 
 <!-- WORKFLOW TEAM SCREEN -->
 <section id="changeRequestsScreen" class="screen">
   <div class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><div class="brand-mark"><img src="data:image/jpeg;base64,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" alt="SPI logo"></div><span>Unit Outline Management</span></div>
+      <div class="brand"><div class="brand-mark"><img src="images/spi-logo.png" alt="SPI logo"></div><span>Unit Outline Management</span></div>
       <div class="user-actions">
         <span id="crScreenUserPill" class="user-pill"></span>
         <button class="btn btn-outline" onclick="goToHomeScreen()">Back to Dashboard</button>
@@ -88,16 +182,14 @@
       <div>
         <h1>Change Requests</h1>
         <p>
-          Requests submitted by Course & Unit Coordinators. The actual review and change is handled
-          by the backend workflow system — this view reflects their status, and lets an Administrator
-          open the unit outline if a change needs applying here in the meantime.
+          Review change requests submitted by Course Coordinators and Unit Coordinators. Administrators can open the related unit outline when a requested change needs to be applied.
         </p>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2>Pending Requests</h2>
+        <h2>Awaiting Review</h2>
         <span id="crPendingCount" class="badge">0</span>
       </div>
       <div id="crPendingList"></div>
@@ -105,7 +197,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2>Recently Resolved</h2>
+        <h2>Recently Reviewed</h2>
       </div>
       <div id="crReviewedList"></div>
     </div>
@@ -136,7 +228,7 @@
       </div>
       <div class="full">
         <label for="newDescription">Description</label>
-        <textarea id="newDescription" rows="3" placeholder="Short course description"></textarea>
+        <textarea id="newDescription" rows="3" placeholder="Enter a brief course description"></textarea>
       </div>
     </div>
     </div>
@@ -150,9 +242,9 @@
 
 <div id="changeRequestModal" class="modal-backdrop">
   <div class="modal">
-    <h2>Request a Change</h2>
+    <h2>Submit a Change Request</h2>
     <div class="modal-body">
-    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+    <p style="color:var(--text-muted); font-size:15px; margin-bottom:16px;">
       Use this if the change you need falls outside what you're able to edit directly
       (e.g. a Unit Coordinator requesting a change to Assessment Weighting, which only
       a Course Coordinator or Administrator can approve). You can queue up several
@@ -166,28 +258,28 @@
       </div>
       <div class="full">
         <label for="crDetails">Requested Change</label>
-        <textarea id="crDetails" rows="3" placeholder="Describe exactly what should change..."></textarea>
+        <textarea id="crDetails" rows="3" placeholder="Describe the change you are requesting..."></textarea>
       </div>
       <div class="full">
         <label for="crReason">Reason (optional)</label>
-        <textarea id="crReason" rows="2" placeholder="Why is this change needed?"></textarea>
+        <textarea id="crReason" rows="2" placeholder="Explain why this change is required..."></textarea>
       </div>
       <div class="full">
         <label for="crApproverEmail">Send approval email to</label>
         <input id="crApproverEmail" type="email" placeholder="approver@spi.edu.au">
       </div>
       <div class="full">
-        <button type="button" class="btn btn-outline cr-add-btn" onclick="addChangeRequestToQueue()">Add to Request List</button>
+        <button type="button" class="btn btn-outline cr-add-btn" onclick="addChangeRequestToQueue()">Add Change to List</button>
       </div>
       <div class="full">
         <div id="crQueueList" class="cr-queue-list"></div>
-        <div id="crQueueEmpty" class="cr-queue-empty">No changes queued yet — fill in the fields above and click "Add to Request List", or just describe one change and submit directly.</div>
+        <div id="crQueueEmpty" class="cr-queue-empty">No changes queued yet — fill in the fields above and click "Add Change to List", or just describe one change and submit directly.</div>
       </div>
     </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-warning" onclick="closeChangeRequestModal()">Cancel</button>
-      <button class="btn btn-success" id="crSubmitBtn" onclick="submitChangeRequest()">Submit Request</button>
+      <button class="btn btn-success" id="crSubmitBtn" onclick="submitChangeRequest()">Submit Change Request</button>
     </div>
   </div>
 </div>
@@ -196,7 +288,7 @@
 <header>
     <div class="header-container">
         <div class="logo-title-group">
-            <div class="logo-box"><img src="data:image/jpeg;base64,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" alt="SPI logo"></div>
+            <div class="logo-box"><img src="images/spi-logo.png" alt="SPI logo"></div>
             <div class="org-info">
                 <h1 id="disp_organisation">Sydney Polytechnic Institute</h1>
                 <p>Unit Outline Management System</p>
@@ -246,7 +338,7 @@
 <div id="versionPreviewBanner" class="version-preview-banner" style="display:none;">
   <div>
     <strong id="versionPreviewTitle">Viewing a previous version</strong>
-    <span id="versionPreviewMeta" style="display:block; font-size:12px; margin-top:2px; opacity:.85;"></span>
+    <span id="versionPreviewMeta" style="display:block; font-size:13px; margin-top:2px; opacity:.85;"></span>
   </div>
   <div style="display:flex; gap:8px; flex-shrink:0;">
     <button class="btn btn-outline" style="background:#fff;" onclick="restoreVersionFromPreview()">Restore This Version</button>
@@ -324,11 +416,11 @@
             </div>
             <div class="field-box" style="background:#F4F1EA; border-color:#E3D9C2;">
                 <label style="color:#8A6B22;">Total Study Hours / Week (Calculated)</label>
-                <div class="value" id="total_hours_disp" style="font-size:20px; color:var(--primary); margin-top:4px;">10 Hours</div>
+                <div class="value" id="total_hours_disp" style="font-size:22px; color:var(--primary); margin-top:4px;">10 Hours</div>
             </div>
         </div>
 
-        <label style="font-weight:700; font-size:14px; margin-bottom:10px; display:block;">Delivery Mode & Attributes</label>
+        <label style="font-weight:700; font-size:16px; margin-bottom:10px; display:block;">Delivery Mode & Attributes</label>
         <div class="checkbox-grid">
             <div class="checkbox-item">
                 <input type="checkbox" id="mode_f2f" checked data-perm="admin">
@@ -573,11 +665,11 @@ SPI Student Code of Conduct: https://www.spi.edu.au/policies/conduct</textarea>
             <h2>Authority Panel & Document Actions</h2>
             <span class="badge">Approved by Academic Board</span>
         </div>
-        <p style="font-size:14px; color:var(--text-muted); margin-bottom:15px;">Changes made to this outline must align with institutional permission rules. Modifications to core fields require Academic Board approval.</p>
+        <p style="font-size:16px; color:var(--text-muted); margin-bottom:15px;">Changes made to this outline must align with institutional permission rules. Modifications to core fields require Academic Board approval.</p>
         <div class="buttons">
             <button class="btn btn-success" id="saveOutlineBtn" onclick="saveChanges()">Save Outline Changes</button>
             <button class="btn btn-primary" onclick="print_pdf()">Export / Print PDF</button>
-            <button class="btn btn-outline" id="requestChangeBtn" onclick="openChangeRequestModal()">Request a Change</button>
+            <button class="btn btn-outline" id="requestChangeBtn" onclick="openChangeRequestModal()">Submit a Change Request</button>
             <button class="btn btn-warning" onclick="returnToDashboard()">Back</button>
         </div>
     </div>
@@ -589,8 +681,14 @@ SPI Student Code of Conduct: https://www.spi.edu.au/policies/conduct</textarea>
 </div>
 
 
+<!-- ADMIN ACCOUNT REQUESTS -->
+<section id="accountRequestsScreen" class="screen curriculum-screen">
+  <div class="dashboard-main account-requests-page"><header class="dashboard-topbar"><div class="topbar-context"><span class="topbar-kicker">SPI ADMINISTRATION</span><strong>Account access management</strong></div><button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Back to dashboard</button></header><main class="dashboard-wrap"><div class="dashboard-head"><div><h1>Account Requests</h1><p>Review staff access requests before assigning roles in Microsoft Entra ID.</p></div><button class="btn btn-outline" onclick="loadAccountRequests()">Refresh</button></div><div id="accountRequestsList" class="account-requests-list"><div class="empty-state">Loading account requests…</div></div></main></div>
+</section>
+
 <div id="toast" class="toast"></div>
 
+<script src="dashboard.js"></script>
 <script src="script.js"></script>
 
 </body>

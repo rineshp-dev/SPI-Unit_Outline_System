@@ -33,7 +33,7 @@ let backendCoursesLoaded = false;
    with the Add Course button. */
 
 const roleLabels = {
-    admin: "Administrator",
+    admin: "Academic Dean",
     course_coord: "Course Coordinator",
     unit_coord: "Unit Coordinator"
 };
@@ -160,6 +160,9 @@ function goToHomeScreen() {
         return;
     }
     showScreen(screenForRole(user.role));
+    showDeanView("home");
+    const requestsNav=document.getElementById("accountRequestsNav");
+    if(requestsNav) requestsNav.style.display=user.role==="admin"?"flex":"none";
     loadDashboard();
 }
 
@@ -260,18 +263,34 @@ async function loadDashboard() {
     const isAdmin = user.role === "admin";
     document.getElementById("addCourseBtn").style.display = isAdmin ? "" : "none";
     document.getElementById("importLabel").style.display = isAdmin ? "" : "none";
-    document.getElementById("dashboardSubtitle").textContent = isAdmin
-        ? "Full course list — add, edit, or remove unit outlines."
-        : "Unit outlines you can open and edit for your assigned courses.";
+    // These elements existed in an earlier dashboard layout. Keep the
+    // dashboard compatible with the current SPI layout, where the welcome
+    // heading and sidebar navigation use different element IDs.
+    const dashboardSubtitle = document.getElementById("dashboardSubtitle");
+    if (dashboardSubtitle) {
+        dashboardSubtitle.textContent = isAdmin
+            ? "Full course list — add, edit, or remove unit outlines."
+            : "Unit outlines you can open and edit for your assigned courses.";
+    }
 
-    // Change request visibility is tracked in this UI (submit + show
-    // status), not acted on here — the actual review/approval happens in
-    // the backend workflow system. Only Administrators see this.
+    const welcomeHeading = document.getElementById("dashboardWelcome");
+    if (welcomeHeading) {
+        welcomeHeading.textContent = `Welcome, ${user.name || "SPI Staff"}`;
+    }
+
+    // The current layout opens requests from the sidebar and summary
+    // panels, so the older changeRequestsBtn / crNavBadge elements are
+    // optional. Never let a missing legacy element stop dashboard loading.
     const changeRequestsBtn = document.getElementById("changeRequestsBtn");
-    changeRequestsBtn.style.display = isAdmin ? "" : "none";
+    if (changeRequestsBtn) {
+        changeRequestsBtn.style.display = isAdmin ? "" : "none";
+    }
     if (isAdmin) {
-        const pendingCount = getChangeRequestsStore().filter(r => r.status === "pending").length;
-        document.getElementById("crNavBadge").textContent = pendingCount;
+        const pendingCount = getChangeRequestsStore().filter(r =>
+            String(r.status || "").toLowerCase() === "pending"
+        ).length;
+        const legacyBadge = document.getElementById("crNavBadge");
+        if (legacyBadge) legacyBadge.textContent = pendingCount;
     }
 
     // The course list comes from the database, via
@@ -291,6 +310,43 @@ async function loadDashboard() {
 
     const courses = fetchUserCourses(user.id);
     renderCourses(courses);
+
+    // Approval totals and recent edits come from MySQL, not this browser's localStorage.
+    let dashboardSummary = null;
+    try {
+        const summaryResponse = await fetch("/dashboard/api/summary", { credentials: "same-origin" });
+        if (!summaryResponse.ok) {
+            const body = await summaryResponse.json().catch(() => ({}));
+            throw new Error(body.error || `Server responded ${summaryResponse.status}`);
+        }
+        dashboardSummary = await summaryResponse.json();
+    } catch (err) {
+        console.error("Could not load dashboard summary:", err);
+        showToast(`Could not load approval statistics — ${err.message}`, "error");
+    }
+    renderDeanDashboard(courses, dashboardSummary);
+}
+
+function scrollDashboardTo(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openDashboardVersionHistory() {
+    const courses = getCoursesStore();
+    if (!courses.length) {
+        showToast("Open a course first to view its version history.");
+        scrollDashboardTo("courseSection");
+        return;
+    }
+    openCourse(courses[0].id);
+    showToast("Use the Version History control in the unit outline to view saved versions.");
+}
+
+function showStaffManagementInfo() {
+    const user=getCurrentUser();
+    if(user&&user.role==="admin"){openAccountRequests();return;}
+    showToast("Staff accounts and application roles are managed through Microsoft Entra ID.");
 }
 
 function fetchUserCourses(userId) {
@@ -305,48 +361,34 @@ function fetchUserCourses(userId) {
 
 function renderCourses(courses) {
     const grid = document.getElementById("courseGrid");
-
     if (!courses.length) {
-        // Two very different situations, two different messages. Telling
-        // someone "No courses yet" when the database is actually
-        // unreachable sends them looking for the wrong problem.
         grid.innerHTML = backendCoursesLoaded
-            ? `<div class="empty-state">
-                 <h3>No courses yet</h3>
-                 <p>Add a course to begin managing its unit outline.</p>
-               </div>`
-            : `<div class="empty-state">
-                 <h3>Could not load courses from the database</h3>
-                 <p>The course list lives in the <code>courses</code> table in MySQL.
-                    Check that the app is running with <code>DB_HOST</code>,
-                    <code>DB_USER</code>, <code>DB_PASSWORD</code> and
-                    <code>DB_NAME</code> set in its <code>.env</code> file, then reload.</p>
-               </div>`;
+            ? `<div class="empty-state course-empty"><h3>No courses yet</h3><p>Add a course to begin managing its unit outline.</p></div>`
+            : `<div class="empty-state course-empty"><h3>Could not load courses from the database</h3><p>The course list lives in the <code>courses</code> table in MySQL. Check your database connection and reload.</p></div>`;
         return;
     }
 
     const user = getCurrentUser();
     const isAdmin = user && user.role === "admin";
-
     grid.innerHTML = courses.map(course => `
-      <article class="course-card">
-        <div class="course-code">${escapeHtml(course.code)}</div>
-        <h3>${escapeHtml(course.name)}</h3>
-        <p>${escapeHtml(course.description || "Unit outline available for this course.")}</p>
-        <div class="course-meta">
-          <span>${escapeHtml(course.semester || "Current semester")}</span>
-          <span>Starts ${formatStartDate(course.startDate)}</span>
-          <span>Unit Outline</span>
+      <article class="course-row">
+        <div class="course-avatar">${escapeHtml(String(course.code || "SPI").slice(0, 3))}</div>
+        <div class="course-main-info">
+          <span class="course-row-code">${escapeHtml(course.code)}</span>
+          <h3>${escapeHtml(course.name)}</h3>
+          <p>${escapeHtml(course.description || "Unit outline available for this course.")}</p>
         </div>
-        <div class="course-buttons">
+        <div class="course-row-meta">
+          <span><b>▦</b>${escapeHtml(course.semester || "Current semester")}</span>
+          <span><b>◷</b>Starts ${escapeHtml(formatStartDate(course.startDate))}</span>
+        </div>
+        <div class="course-row-actions">
           <button class="btn btn-primary" onclick="openCourse('${course.id}')">Open Outline</button>
-          ${isAdmin ? `<button class="btn btn-outline" onclick="openEditCourseModal('${course.id}')">Edit</button>` : ""}
-          ${isAdmin ? `<button class="btn btn-warning" onclick="deleteCourse('${course.id}')">Delete</button>` : ""}
+          ${isAdmin ? `<button class="btn btn-edit" onclick="openEditCourseModal('${course.id}')">Edit</button><button class="btn btn-delete" onclick="deleteCourse('${course.id}')">Delete</button>` : ""}
         </div>
       </article>
     `).join("");
 }
-
 let courseModalEditingId = null; // null = "Add" mode, otherwise the course id being edited
 
 function openAddCourseModal() {
@@ -1590,7 +1632,7 @@ function exportCourseData(courseId, format = "json") {
    the first. One ZIP always arrives, and extracting it gives the
    separate files. */
 async function exportAllCourses() {
-    showToast("Preparing export…");
+    showToast("Preparing your course data export…");
 
     try {
         const response = await fetch("/dashboard/api/courses/export", {
@@ -1626,7 +1668,7 @@ async function exportAllCourses() {
         a.click();
         URL.revokeObjectURL(url);
 
-        showToast("Courses exported — one JSON file per course inside the ZIP");
+        showToast("Course data exported successfully. The ZIP file contains one JSON file per course.");
     } catch (err) {
         console.error("Could not export the courses:", err);
         showToast(`Could not export the courses — ${err.message}`, "error");
@@ -1957,3 +1999,59 @@ window.addEventListener("load", () => {
 
    unit.js, which only defined the Unit class that table used, was
    deleted along with it. */
+
+
+/* ============================================================
+   SPI ACCOUNT ACCESS REQUESTS
+   ============================================================ */
+function toggleAccountRequest(show) {
+    const panel=document.getElementById("accountRequestPanel");
+    if(panel) panel.hidden=!show;
+    const toggle=document.querySelector(".auth-request-toggle");
+    if(toggle) toggle.hidden=show;
+    const msg=document.getElementById("accountRequestMessage");
+    if(msg) msg.textContent="";
+}
+async function submitAccountRequest(event) {
+    event.preventDefault();
+    const form=event.currentTarget, message=document.getElementById("accountRequestMessage");
+    const button=form.querySelector('button[type="submit"]');
+    const payload=Object.fromEntries(new FormData(form).entries());
+    button.disabled=true; button.textContent="Submitting…"; message.className="account-request-message"; message.textContent="";
+    try {
+        const response=await fetch("/api/account-requests",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.error||"Your staff access request could not be submitted. Please try again.");
+        form.reset(); message.textContent="Your staff access request has been submitted. An SPI administrator will review it.";
+    } catch(error) {
+        message.className="account-request-message error"; message.textContent=error.message;
+    } finally {button.disabled=false;button.textContent="Submit access request";}
+}
+async function openAccountRequests() {
+    const user=getCurrentUser();
+    if(!user||user.role!=="admin"){showToast("Only an Administrator can review staff access requests.","error");return;}
+    showScreen("accountRequestsScreen"); await loadAccountRequests();
+}
+async function loadAccountRequests() {
+    const list=document.getElementById("accountRequestsList");
+    if(!list)return;
+    list.innerHTML='<div class="empty-state">Loading account requests…</div>';
+    try {
+        const response=await fetch("/api/admin/account-requests",{credentials:"same-origin"});
+        const data=await response.json(); if(!response.ok)throw new Error(data.error||"Unable to load staff access requests. Please try again.");
+        const pending=data.requests.filter(r=>r.status==="Pending");
+        const badge=document.getElementById("accountRequestCount"); if(badge)badge.textContent=String(pending.length);
+        if(!data.requests.length){list.innerHTML='<div class="empty-state"><h3>No account requests</h3><p>New staff requests will appear here.</p></div>';return;}
+        list.innerHTML=data.requests.map(r=>`<article class="account-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${escapeHtml(r.full_name)}</h3><span class="account-request-status">${escapeHtml(r.status)}</span></div><p><strong>Email:</strong> ${escapeHtml(r.email)} · <strong>Staff ID:</strong> ${escapeHtml(r.staff_id)}</p><p><strong>Requested role:</strong> ${escapeHtml(roleLabels[r.requested_role]||r.requested_role)}</p><p><strong>Reason:</strong> ${escapeHtml(r.reason)}</p><p><strong>Submitted:</strong> ${escapeHtml(r.created_at||"")}</p>${r.status==="Pending"?`<div class="account-request-actions"><button class="btn btn-primary" onclick="reviewAccountRequest(${r.request_id},'Approved')">Approve request</button><button class="btn btn-outline" onclick="reviewAccountRequest(${r.request_id},'Rejected')">Reject request</button></div>`:""}</article>`).join("");
+    } catch(error){list.innerHTML='<div class="empty-state">'+escapeHtml(error.message)+'</div>';}
+}
+async function reviewAccountRequest(id,status) {
+    const note=status==="Rejected"?prompt("Enter a reason for rejection (optional):")||"": "Approved by administrator";
+    try {
+        const response=await fetch("/api/admin/account-requests/"+id,{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({status,review_note:note})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to update the staff access request. Please try again.");
+        showToast(status==="Approved"?"The request has been approved. Assign the approved role to this staff member in Microsoft Entra ID to complete access setup.":"The staff access request has been declined.");
+        await loadAccountRequests();
+    }catch(error){showToast(error.message,"error");}
+}
+

@@ -181,7 +181,9 @@ CREATE TABLE approvals (
     coordinator_email VARCHAR(255),
     status            VARCHAR(20),          -- 'Pending' / 'Approved' / 'Rejected'
     reason            VARCHAR(500) NULL,
-    created_at        DATETIME
+    created_at        DATETIME,
+    requested_by      VARCHAR(255) NULL,    -- who asked for the change
+    details           TEXT NULL             -- JSON list of the requested changes
 );
 
 

@@ -168,7 +168,8 @@ class Retrieve_Database:
     # ======================================================================
 
     @classmethod
-    def create_approval(cls, unit_code: str, coordinator_email: str) -> ApprovalRecord:
+    def create_approval(cls, unit_code: str, coordinator_email: str,
+                        requested_by: str | None = None, details: str | None = None) -> ApprovalRecord:
         """Create a new pending approval request and return it (with its token)."""
         token = str(uuid.uuid4())
         created_at = datetime.now()
@@ -178,10 +179,10 @@ class Retrieve_Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO approvals (token, unit_code, coordinator_email, status, reason, created_at)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO approvals (token, unit_code, coordinator_email, status, reason, created_at, requested_by, details)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (token, unit_code, coordinator_email, "Pending", None, created_at),
+                (token, unit_code, coordinator_email, "Pending", None, created_at, requested_by, details),
             )
             conn.commit()
         finally:
@@ -217,22 +218,28 @@ class Retrieve_Database:
 
     @classmethod
     def update_approval_status(cls, token: str, status: str, reason: str | None = None) -> ApprovalRecord | None:
-        """Mark an approval request Approved/Rejected. Returns the updated record, or None if the token is unknown."""
+        """
+        Mark a PENDING approval request Approved/Rejected. Returns the updated
+        record, or None if the token is unknown or a decision already exists.
+        The status check is part of the UPDATE, so two people deciding at the
+        same moment cannot overwrite each other.
+        """
         conn = _get_connection()
         try:
             cursor = conn.cursor()
             cursor.execute(
-                "UPDATE approvals SET status = %s, reason = %s WHERE token = %s",
+                "UPDATE approvals SET status = %s, reason = %s WHERE token = %s AND status = 'Pending'",
                 (status, reason, token),
             )
             conn.commit()
+            changed = cursor.rowcount
             updated = cursor.rowcount > 0
         finally:
             conn.close()
 
         if not updated:
             return None
-        return cls.get_approval(token)
+        return cls.get_approval(token) if changed else None
 
     # ======================================================================
     # email_logs
@@ -481,6 +488,186 @@ class Retrieve_Database:
             edited_at=edited_at,
             version=version,
         )
+
+    @classmethod
+    def get_dashboard_summary(cls, staff_email: str | None = None, is_admin: bool = False) -> dict:
+        """
+        Read dashboard approval totals and recent outline activity.
+        Non-admin results are limited to courses assigned in staff_course_access.
+        """
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor(dictionary=True)
+
+            if is_admin:
+                approval_sql = """
+                    SELECT
+                        COUNT(*) AS total,
+                        SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) AS pending,
+                        SUM(CASE WHEN LOWER(status) = 'approved' THEN 1 ELSE 0 END) AS approved,
+                        SUM(CASE WHEN LOWER(status) = 'rejected' THEN 1 ELSE 0 END) AS rejected
+                    FROM approvals
+                """
+                cursor.execute(approval_sql)
+            else:
+                approval_sql = """
+                    SELECT
+                        COUNT(DISTINCT a.token) AS total,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'pending' THEN a.token END) AS pending,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'approved' THEN a.token END) AS approved,
+                        COUNT(DISTINCT CASE WHEN LOWER(a.status) = 'rejected' THEN a.token END) AS rejected
+                    FROM approvals a
+                    INNER JOIN courses c ON c.code = a.unit_code
+                    INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                    WHERE sca.staff_email = %s
+                """
+                cursor.execute(approval_sql, (staff_email,))
+            counts = cursor.fetchone() or {}
+
+            # Curriculum totals for the dashboard. Unit outlines and staff
+            # assignments are counted from the existing MySQL tables.
+            if is_admin:
+                cursor.execute("""
+                    SELECT
+                        (SELECT COUNT(*) FROM unit_outlines) AS units,
+                        (SELECT COUNT(DISTINCT staff_email)
+                         FROM staff_course_access
+                         WHERE staff_email IS NOT NULL AND staff_email <> '') AS staff
+                """)
+            else:
+                cursor.execute("""
+                    SELECT
+                        COUNT(DISTINCT u.unit_outline_id) AS units,
+                        COUNT(DISTINCT sca.staff_email) AS staff
+                    FROM staff_course_access sca
+                    LEFT JOIN courses c ON c.course_id = sca.course_id
+                    LEFT JOIN unit_outlines u ON u.unit_code = c.code
+                    WHERE sca.course_id IN (
+                        SELECT course_id FROM staff_course_access WHERE staff_email = %s
+                    )
+                """, (staff_email,))
+            curriculum_counts = cursor.fetchone() or {}
+
+            if is_admin:
+                activity_sql = """
+                    SELECT * FROM (
+                        SELECT
+                            'approval' AS activity_type,
+                            CASE WHEN LOWER(a.status) = 'pending'
+                                THEN CONCAT('Approval request submitted by ', COALESCE(a.requested_by, 'staff'))
+                                ELSE CONCAT('Change request ', LOWER(a.status)) END AS title,
+                            a.unit_code AS detail,
+                            a.created_at AS activity_at
+                        FROM approvals a
+                        UNION ALL
+                        SELECT
+                            'outline' AS activity_type,
+                            CONCAT('Unit outline ', h.action) AS title,
+                            CONCAT(u.unit_code, ' · ', h.editor_email, ' · Version ', h.version) AS detail,
+                            h.edited_at AS activity_at
+                        FROM history_log h
+                        INNER JOIN unit_outlines u ON u.unit_outline_id = h.unit_outline_id
+                    ) activity
+                    ORDER BY activity_at DESC
+                    LIMIT 8
+                """
+                cursor.execute(activity_sql)
+            else:
+                activity_sql = """
+                    SELECT * FROM (
+                        SELECT
+                            'approval' AS activity_type,
+                            CASE WHEN LOWER(a.status) = 'pending'
+                                THEN CONCAT('Approval request submitted by ', COALESCE(a.requested_by, 'staff'))
+                                ELSE CONCAT('Change request ', LOWER(a.status)) END AS title,
+                            a.unit_code AS detail,
+                            a.created_at AS activity_at
+                        FROM approvals a
+                        INNER JOIN courses c ON c.code = a.unit_code
+                        INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                        WHERE sca.staff_email = %s
+                        UNION ALL
+                        SELECT
+                            'outline' AS activity_type,
+                            CONCAT('Unit outline ', h.action) AS title,
+                            CONCAT(u.unit_code, ' · ', h.editor_email, ' · Version ', h.version) AS detail,
+                            h.edited_at AS activity_at
+                        FROM history_log h
+                        INNER JOIN unit_outlines u ON u.unit_outline_id = h.unit_outline_id
+                        INNER JOIN courses c ON c.code = u.unit_code
+                        INNER JOIN staff_course_access sca ON sca.course_id = c.course_id
+                        WHERE sca.staff_email = %s
+                    ) activity
+                    ORDER BY activity_at DESC
+                    LIMIT 8
+                """
+                cursor.execute(activity_sql, (staff_email, staff_email))
+            activities = cursor.fetchall()
+        finally:
+            conn.close()
+
+        return {
+            "approvalCounts": {
+                "total": int(counts.get("total") or 0),
+                "pending": int(counts.get("pending") or 0),
+                "approved": int(counts.get("approved") or 0),
+                "rejected": int(counts.get("rejected") or 0),
+            },
+            "curriculumCounts": {
+                "units": int(curriculum_counts.get("units") or 0),
+                "staff": int(curriculum_counts.get("staff") or 0),
+            },
+            "activities": [
+                {
+                    "type": row["activity_type"],
+                    "title": row["title"],
+                    "detail": row["detail"],
+                    "date": row["activity_at"].isoformat() if row.get("activity_at") else None,
+                }
+                for row in activities
+            ],
+        }
+
+    @classmethod
+    def list_approvals(cls, staff_email: str | None = None, is_admin: bool = False) -> list[dict]:
+        """
+        Change requests, newest first, with the unit's title. Non-admins only
+        see their assigned courses. The token is deliberately not selected:
+        whoever holds it can approve the request.
+        """
+        sql = (
+            "SELECT a.approval_id AS id, a.unit_code, c.name AS title, a.status, a.reason, "
+            "a.created_at, a.requested_by, a.details "
+            "FROM approvals a LEFT JOIN courses c ON c.code = a.unit_code "
+        )
+        params = ()
+        if not is_admin:
+            sql += (
+                "WHERE c.course_id IN (SELECT course_id FROM staff_course_access "
+                "WHERE staff_email = %s) "
+            )
+            params = (staff_email,)
+        sql += "ORDER BY a.created_at DESC, a.approval_id DESC"
+
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(sql, params)
+            return cursor.fetchall()
+        finally:
+            conn.close()
+
+    @classmethod
+    def get_approval_token(cls, approval_id: int) -> str | None:
+        """Server-side lookup so the dashboard never has to hold a token."""
+        conn = _get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT token FROM approvals WHERE approval_id = %s", (approval_id,))
+            row = cursor.fetchone()
+        finally:
+            conn.close()
+        return row[0] if row else None
 
     # ======================================================================
     # courses / staff_course_access
