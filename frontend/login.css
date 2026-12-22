@@ -92,3 +92,8 @@ body:has(#loginScreen.active) { padding-bottom:0; }
 #loginScreen .auth-mobile-logo img { mix-blend-mode:multiply; }
 #loginScreen .auth-microsoft-alt { display:flex; align-items:center; justify-content:center; gap:12px; height:44px; margin:12px 0; border:1px solid #c5cbd8; border-radius:4px; color:#1b2440; font-weight:600; text-decoration:none; }
 #loginScreen .auth-microsoft-alt:hover { background:#f5f5f5; }
+
+/* Don't stretch the 720x1280 picture to fill the width: show it whole on navy. */
+@media (min-width:861px) {
+  #loginScreen .auth-photo { object-fit:scale-down; object-position:center; }
+}
