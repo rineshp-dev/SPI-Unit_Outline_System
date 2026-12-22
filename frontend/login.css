@@ -1,25 +1,25 @@
-/* University-style split sign-in. Loaded last. */
-#loginScreen .auth-screen.auth-split { display:flex !important; flex-direction:row !important; min-height:100vh; padding:0; gap:0; background:#f6f8fc; }
-#loginScreen .auth-brand-panel.auth-topbar { flex:1.1; width:auto; min-height:100vh; flex-direction:column; align-items:flex-start; justify-content:center; padding:60px 8vw; background:linear-gradient(160deg,#0b2557,#081c44); border-radius:0; position:relative; }
-#loginScreen .auth-topbar-content { flex-direction:column !important; align-items:flex-start; gap:48px; width:100%; max-width:520px; }
-#loginScreen .auth-topbar-logo { width:270px !important; height:auto !important; flex:none !important; padding:16px 22px !important; border-radius:12px; background:#fff; }
-#loginScreen .auth-topbar-logo img { width:100%; height:auto; object-fit:contain; display:block; }
-#loginScreen .auth-topbar-copy h1 { font-size:36px !important; line-height:1.25 !important; color:#fff; margin-bottom:16px; }
-#loginScreen .auth-topbar-copy p { font-size:17px; line-height:1.7; color:#c4d2ee; max-width:440px; }
-#loginScreen .auth-points { list-style:none; margin-top:30px; display:grid; gap:12px; }
-#loginScreen .auth-points li { color:#e3ebfa; font-size:15px; padding-left:26px; position:relative; }
-#loginScreen .auth-points li::before { content:"\2713"; position:absolute; left:0; color:#7fb2f5; font-weight:700; }
-#loginScreen .auth-brand-foot { position:absolute; left:8vw; bottom:34px; font-size:13px; letter-spacing:1.5px; color:#8fa6d3; }
-#loginScreen .auth-form-panel { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 24px; background:#f6f8fc; }
-#loginScreen .auth-card { width:min(100%,440px); box-shadow:none; border:0; background:transparent; padding:0; }
-#loginScreen .auth-form-kicker { color:#0d5bc4; }
-#loginScreen .auth-microsoft-btn { background:#0b2557; }
-@media (max-width:900px) {
-  #loginScreen .auth-screen.auth-split { flex-direction:column !important; }
-  #loginScreen .auth-brand-panel.auth-topbar { min-height:0; padding:32px 24px; }
-  #loginScreen .auth-topbar-content { gap:22px; }
-  #loginScreen .auth-topbar-logo { width:190px !important; }
-  #loginScreen .auth-topbar-copy h1 { font-size:26px !important; }
-  #loginScreen .auth-points, #loginScreen .auth-brand-foot { display:none; }
-  #loginScreen .auth-form-panel { padding:32px 20px; }
+/* University sign-in: floating card, illustration left, form right. Loaded last. */
+#loginScreen.screen.active { background:#d4e8f5; display:flex; align-items:center; justify-content:center; padding:32px 20px; }
+#loginScreen .auth-screen.auth-split { display:flex !important; flex-direction:row !important; width:min(1100px,100%); min-height:620px !important; background:#fff; box-shadow:0 24px 60px rgba(40,100,160,.22); border-radius:6px; overflow:hidden; padding:0; gap:0; }
+#loginScreen .auth-brand-panel.auth-topbar { flex:1.05; width:auto; min-height:0; padding:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#f3f9fe,#e6f2fb); border-radius:0; }
+#loginScreen .auth-illustration { width:92%; max-width:520px; height:auto; }
+#loginScreen .auth-form-panel { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:36px 28px; background:#fff; }
+#loginScreen .auth-card { width:min(100%,380px); box-shadow:none; border:0; background:transparent; padding:0; text-align:center; }
+#loginScreen .auth-mobile-logo { display:flex !important; justify-content:center; width:auto !important; height:auto !important; margin:0 0 22px !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+#loginScreen .auth-mobile-logo img { width:230px; height:auto; object-fit:contain; }
+#loginScreen .auth-form-kicker { color:#1a73c8; font-size:14px; letter-spacing:1px; }
+#loginScreen .auth-card h2 { color:#101b3d; font-size:22px; margin-bottom:10px; }
+#loginScreen .auth-card .auth-intro { color:#647089; margin-bottom:24px; }
+#loginScreen .auth-microsoft-btn { background:#1a73c8; border-radius:4px; box-shadow:none; }
+#loginScreen .auth-microsoft-btn:hover { background:#155fa5; }
+#loginScreen .auth-security-note, #loginScreen .auth-request-toggle { justify-content:center; text-align:center; }
+#loginScreen .account-request-panel, #loginScreen .auth-dev-panel { text-align:left; }
+#loginScreen .auth-copyright { color:#8a96ad; }
+@media (max-width:860px) {
+  #loginScreen.screen.active { padding:0; }
+  #loginScreen .auth-screen.auth-split { flex-direction:column !important; min-height:100vh !important; border-radius:0; }
+  #loginScreen .auth-brand-panel.auth-topbar { flex:none; padding:18px 0 0; max-height:230px; }
+  #loginScreen .auth-illustration { width:70%; max-width:300px; }
+  #loginScreen .auth-form-panel { padding:26px 20px 32px; }
+  #loginScreen .auth-mobile-logo img { width:190px; }
 }
