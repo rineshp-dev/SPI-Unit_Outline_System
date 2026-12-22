@@ -28,3 +28,155 @@
   #loginScreen .auth-form-panel { padding:26px 20px 32px; }
   #loginScreen .auth-mobile-logo img { width:190px; }
 }
+
+
+/* Refined right-side authentication panel only — left SPI visual panel is unchanged. */
+#loginScreen .auth-form-panel {
+  background:linear-gradient(145deg,#f4f7ff 0%,#eaf0fc 100%);
+  padding:clamp(28px,4vw,54px);
+  align-items:center;
+  justify-content:center;
+}
+#loginScreen .auth-form-panel > .auth-mobile-logo { margin-bottom:24px !important; }
+#loginScreen .auth-form-panel > .auth-mobile-logo img { width:clamp(170px,18vw,205px); }
+#loginScreen .auth-card {
+  width:min(100%,470px);
+  padding:clamp(28px,3vw,42px);
+  border:1px solid #e0e7f3;
+  border-top:5px solid #102f68;
+  border-radius:18px;
+  box-shadow:0 18px 48px rgba(15,39,82,.12);
+  text-align:left;
+}
+#loginScreen .auth-card h2 {
+  color:#102f68;
+  font-size:30px !important;
+  font-weight:700 !important;
+  letter-spacing:-.6px;
+  margin:0 0 10px;
+}
+#loginScreen .auth-card .auth-intro {
+  color:#62718a;
+  font-size:14px;
+  line-height:1.65;
+  margin:0 0 24px;
+}
+#loginScreen .auth-help-link {
+  float:right;
+  margin:2px 0 14px;
+  padding:4px 0;
+  color:#1d5eae;
+  font-weight:600;
+}
+#loginScreen .auth-microsoft-btn {
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  border-radius:9px;
+  font-weight:700;
+  box-shadow:0 7px 16px rgba(16,47,104,.16);
+}
+#loginScreen .auth-microsoft-btn:hover {
+  background:#173d7d;
+  transform:translateY(-1px);
+}
+#loginScreen .auth-security-note {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:20px 0 18px;
+  padding:13px 14px;
+  border:1px solid #e3eaf5;
+  border-radius:9px;
+  background:#f7f9fd;
+  color:#62718a;
+  font-size:12px;
+  line-height:1.5;
+}
+#loginScreen .auth-request-toggle {
+  width:100%;
+  padding:14px 12px;
+  border:1px solid #d7e1f0;
+  border-radius:9px;
+  background:#fff;
+  color:#52627b;
+  font-size:13px;
+  transition:background .2s,border-color .2s;
+}
+#loginScreen .auth-request-toggle strong { color:#174783; margin-left:4px; }
+#loginScreen .auth-request-toggle:hover { background:#f4f7fc; border-color:#9eb5d8; }
+#loginScreen .auth-copyright {
+  margin-top:18px;
+  color:#73819a;
+  font-size:12px;
+  text-align:center;
+}
+#loginScreen .account-request-panel {
+  margin-top:22px;
+  padding-top:22px;
+  border-top:1px solid #e4eaf3;
+}
+#loginScreen .account-request-heading h3 {
+  margin:7px 0 8px;
+  color:#102f68;
+  font-size:23px;
+}
+#loginScreen .account-request-heading p {
+  color:#65738a;
+  font-size:13px;
+  line-height:1.6;
+  margin:0 0 18px;
+}
+#loginScreen .request-field {
+  display:block;
+  margin:0 0 14px;
+  color:#263b5c;
+  font-size:13px;
+  font-weight:600;
+}
+#loginScreen .request-field input,
+#loginScreen .request-field select,
+#loginScreen .request-field textarea {
+  display:block;
+  width:100%;
+  margin-top:7px;
+  padding:12px 13px;
+  border:1px solid #d5deeb;
+  border-radius:8px;
+  background:#fff;
+  color:#1d2d48;
+  font:inherit;
+  font-weight:400;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+#loginScreen .request-field input:focus,
+#loginScreen .request-field select:focus,
+#loginScreen .request-field textarea:focus {
+  border-color:#3569ad;
+  box-shadow:0 0 0 3px rgba(53,105,173,.12);
+}
+#loginScreen .request-field textarea { resize:vertical; }
+#loginScreen .auth-request-back {
+  margin-top:14px;
+  padding:8px 0;
+  border:0;
+  background:transparent;
+  color:#1d5eae;
+  font-weight:600;
+  cursor:pointer;
+}
+@media (max-width:860px) {
+  #loginScreen .auth-form-panel {
+    padding:28px 20px 34px;
+    background:#f0f4fb;
+  }
+  #loginScreen .auth-card {
+    width:min(100%,500px);
+    padding:26px 22px;
+    border-radius:14px;
+  }
+  #loginScreen .auth-card h2 { font-size:26px !important; }
+}
