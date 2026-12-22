@@ -63,3 +63,11 @@ body:has(#loginScreen.active) { padding-bottom:0; }
   #loginScreen .auth-screen.auth-split { width:100%; }
   #loginScreen .auth-form-panel { flex:1; width:100%; }
 }
+
+/* Picture area 3/4 of the page, sign-in 1/4. The whole picture shows over a blurred copy. */
+@media (min-width:861px) {
+  #loginScreen .auth-screen.auth-split { width:100%; }
+  #loginScreen .auth-brand-panel.auth-topbar { flex:1; min-width:0; aspect-ratio:auto; }
+  #loginScreen .auth-brand-panel.auth-topbar::before { content:""; position:absolute; inset:-40px; background:url("images/login-collage.jpg") center / cover; filter:blur(24px) brightness(.6); }
+  #loginScreen .auth-form-panel { flex:0 0 25%; width:25%; min-width:320px; padding:28px 20px; }
+}
