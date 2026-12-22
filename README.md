@@ -358,3 +358,8 @@ still unfinished.
 
 
 GitHub Desktop test - 15 December 2026.
+
+## Email and password sign-in
+
+Run `database/staff_accounts.sql` once against your database, then create
+each account (or reset a forgotten password) with `python create_account.py`.

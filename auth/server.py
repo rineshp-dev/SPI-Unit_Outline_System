@@ -15,6 +15,7 @@ import os
 
 from flask import Blueprint, request, redirect, make_response, jsonify
 
+from auth import passwords
 from auth.login import (
     MicrosoftAuthHandler,
     UserLogin,
@@ -87,10 +88,29 @@ def dev_login(role):
 @auth_bp.route("/login")
 def login():
     state = LoginStateStore.issue_state()
-    login_url = MicrosoftAuthHandler().get_login_url(
-        state, login_hint=request.args.get("login_hint") or None
-    )
+    login_url = MicrosoftAuthHandler().get_login_url(state)
     return redirect(login_url)
+
+
+@auth_bp.route("/login/password", methods=["POST"])
+def password_login():
+    email = request.form.get("email", "").strip().lower()
+    try:
+        user_info = passwords.verify(email, request.form.get("password", ""))
+    except PermissionError as e:
+        return redirect("/?login_error=" + quote(str(e)))
+
+    session_id = SessionManager.create_session(user_info)
+    resp = make_response(redirect("/"))
+    resp.set_cookie(
+        "session_id",
+        session_id,
+        httponly=True,
+        samesite="Lax",
+        secure=COOKIES_SECURE,
+        path="/",
+    )
+    return resp
 
 
 @auth_bp.route("/auth/callback")
@@ -133,9 +153,12 @@ def logout():
         return redirect("/")
 
     session = SessionManager.get_session(session_id)
-    is_dev_session = bool(session and session["user"].get("is_dev_session"))
+    # Dev and password sign-ins never touched Microsoft.
+    is_local_session = bool(session and (
+        session["user"].get("is_dev_session") or session["user"].get("is_password_session")
+    ))
 
-    if is_dev_session:
+    if is_local_session:
         # Dev-login never touched Microsoft, so there's no Microsoft
         # session to sign out of — just clear the local cookie and go
         # home. Sending this through UserSignOut() would build a

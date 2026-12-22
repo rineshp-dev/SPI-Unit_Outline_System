@@ -86,12 +86,11 @@ class MicrosoftAuthHandler:
         )
 
 
-    def get_login_url(self, state: str, login_hint: str | None = None) -> str:
+    def get_login_url(self, state: str) -> str:
         return self.app.get_authorization_request_url(
             SCOPES,
             state=state,
             redirect_uri=REDIRECT_URI,
-            login_hint=login_hint,
         )
 
     def acquire_token_by_auth_code(self, auth_code: str) -> dict:

@@ -2055,3 +2055,26 @@ async function reviewAccountRequest(id,status) {
     }catch(error){showToast(error.message,"error");}
 }
 
+
+/* Sign-in form: "Remember me" keeps the email (never the password) on this device. */
+function rememberEmail() {
+    try {
+        if (document.getElementById("rememberMe").checked) {
+            localStorage.setItem("spi_remembered_email", document.getElementById("loginEmail").value);
+        } else {
+            localStorage.removeItem("spi_remembered_email");
+        }
+    } catch (err) { /* storage unavailable */ }
+}
+function showForgotPassword() {
+    const box = document.getElementById("loginError");
+    box.textContent = "Ask an SPI administrator to reset your password.";
+    box.style.display = "block";
+}
+try {
+    const saved = localStorage.getItem("spi_remembered_email");
+    if (saved) {
+        document.getElementById("loginEmail").value = saved;
+        document.getElementById("rememberMe").checked = true;
+    }
+} catch (err) { /* storage unavailable */ }

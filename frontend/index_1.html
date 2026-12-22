@@ -29,13 +29,18 @@
         <h2>Sign in to your account</h2>
         <button type="button" class="auth-help-link" onclick="toggleAccountRequest(true)">Need help?</button>
         <div id="loginError" class="auth-error"></div>
-        <form class="auth-signin-form" action="/login" method="get">
+        <form class="auth-signin-form" action="/login/password" method="post" onsubmit="rememberEmail()">
           <label class="auth-field" for="loginEmail">Username or email</label>
-          <input id="loginEmail" name="login_hint" type="email" autocomplete="username" required>
-          <a class="auth-forgot" href="https://passwordreset.microsoftonline.com/" target="_blank" rel="noopener">Forgot Password?</a>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+          <label class="auth-field" for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+          <div class="auth-options">
+            <label><input id="rememberMe" type="checkbox"> Remember me</label>
+            <button type="button" class="auth-forgot" onclick="showForgotPassword()">Forgot Password?</button>
+          </div>
           <button class="auth-signin-btn" type="submit">Sign In</button>
         </form>
-        <div class="auth-security-note">You'll enter your password on Microsoft's sign-in page.</div>
+        <a class="auth-microsoft-link" href="/login">Sign in with Microsoft instead</a>
         <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">New to the portal? <strong>Request staff access</strong></button>
         <div id="accountRequestPanel" class="account-request-panel" hidden>
           <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request Staff Access</h3><p>Complete the form below. An SPI administrator will review your details and requested access.</p></div>
