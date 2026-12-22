@@ -27,15 +27,12 @@
       </div>
       <div class="auth-card">
         <h2>Sign in to your account</h2>
-        <button type="button" class="auth-help-link" onclick="toggleAccountRequest(true)">Need help?</button>
-        <p class="auth-intro">Use your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
         <div id="loginError" class="auth-error"></div>
         <a class="btn btn-primary auth-microsoft-btn" href="/login">
           <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span>Sign in with Microsoft</span>
-          <span class="auth-button-arrow" aria-hidden="true">→</span>
         </a>
-        <div class="auth-security-note"><span aria-hidden="true">▣</span> Secure sign-in using your SPI Microsoft account</div>
+        <div class="auth-security-note">Use your SPI Microsoft account.</div>
         <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">New to the portal? <strong>Request staff access</strong></button>
         <div id="accountRequestPanel" class="account-request-panel" hidden>
           <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request Staff Access</h3><p>Complete the form below. An SPI administrator will review your details and requested access.</p></div>
@@ -59,7 +56,6 @@
           </div>
         </div>
       </div>
-      <div class="auth-copyright">© Sydney Polytechnic Institute</div>
     </div>
   </div>
 </section>
