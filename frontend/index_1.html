@@ -28,15 +28,15 @@
       <div class="auth-card">
         <h2>Sign in to your account</h2>
         <div id="loginError" class="auth-error"></div>
-        <form class="auth-signin-form" action="/login" method="get">
+        <form class="auth-signin-form" action="/login/password" method="post">
           <label for="loginEmail">SPI email address</label>
-          <input id="loginEmail" name="login_hint" type="email" placeholder="name@spi.edu.au" autocomplete="username" required>
-          <button class="btn btn-primary auth-microsoft-btn" type="submit">
-          <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span>Sign in with Microsoft</span>
-          </button>
+          <input id="loginEmail" name="email" type="email" placeholder="name@spi.edu.au" autocomplete="username" required>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn btn-primary auth-microsoft-btn" type="submit">Sign In</button>
         </form>
-        <div class="auth-security-note">You'll enter your password on Microsoft's page.</div>
+        <a class="auth-microsoft-alt" href="/login"><span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Sign in with Microsoft</span></a>
+        <div class="auth-security-note">Using multi-factor authentication? Choose Sign in with Microsoft.</div>
         <button type="button" class="auth-request-toggle" onclick="toggleAccountRequest(true)">New to the portal? <strong>Request staff access</strong></button>
         <div id="accountRequestPanel" class="account-request-panel" hidden>
           <div class="account-request-heading"><span class="auth-form-kicker">NEW STAFF ACCESS</span><h3>Request Staff Access</h3><p>Complete the form below. An SPI administrator will review your details and requested access.</p></div>
