@@ -22,13 +22,13 @@
     </div>
 
     <div class="auth-form-panel">
+      <div class="auth-mobile-logo">
+        <img src="images/spi-logo.png" alt="SPI logo">
+      </div>
       <div class="auth-card">
-        <div class="auth-mobile-logo">
-          <img src="images/spi-logo.png" alt="SPI logo">
-        </div>
-        <div class="auth-form-kicker">SPI STAFF WORKSPACE</div>
-        <h2>Welcome to the SPI Staff Portal</h2>
-        <p class="auth-intro">Sign in with your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
+        <h2>Sign in to your account</h2>
+        <button type="button" class="auth-help-link" onclick="toggleAccountRequest(true)">Need help?</button>
+        <p class="auth-intro">Use your SPI Microsoft account to manage courses, unit outlines and approval requests.</p>
         <div id="loginError" class="auth-error"></div>
         <a class="btn btn-primary auth-microsoft-btn" href="/login">
           <span class="microsoft-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
