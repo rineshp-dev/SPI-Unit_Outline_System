@@ -115,3 +115,8 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 #dashboardScreen .dd-actions { flex-wrap: wrap; }
 
 .dd-who-caret { margin-left:6px; font-size:12px; color:#101b3d; }
+
+/* Compact dashboard on desktop: everything at 80%. */
+@media (min-width:861px) {
+  #dashboardScreen.screen.active { zoom:.8; min-height:125vh; }
+}
