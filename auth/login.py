@@ -104,6 +104,31 @@ class MicrosoftAuthHandler:
         return result  # contains id_token, access_token, id_token_claims, etc.
 
 
+    def acquire_token_by_password(self, email: str, password: str) -> dict:
+        """
+        ROPC: passes the password to Entra ID to be checked. It doesn't work
+        for accounts that need MFA, and Microsoft advises against it. The
+        password must never be stored or logged.
+        """
+        result = self.app.acquire_token_by_username_password(email, password, scopes=SCOPES)
+        if "error" in result:
+            raise PermissionError(_password_error_message(result))
+        return result
+
+
+def _password_error_message(result: dict) -> str:
+    codes = result.get("error_codes") or []
+    if 50126 in codes or 50034 in codes:
+        return "Incorrect email or password."
+    if 50076 in codes or 50079 in codes:
+        return "Your account needs multi-factor authentication. Use Sign in with Microsoft."
+    if 50053 in codes:
+        return "Your account is temporarily locked. Try again later."
+    # Anything else is usually app setup, so give the administrator the code.
+    code = f"AADSTS{codes[0]}" if codes else result.get("error", "unknown error")
+    return f"Sign-in failed ({code}). Use Sign in with Microsoft or contact your administrator."
+
+
 # ---- Validates token claims and extracts identity/roles -----------------
 class TokenValidator:
     def __init__(self, tenant_id: str = TENANT_ID):
@@ -140,7 +165,12 @@ class UserLogin(Login):
         super().__init__()
 
     def login_with_code(self, auth_code: str) -> dict:
-        token_result = self.auth_handler.acquire_token_by_auth_code(auth_code)
+        return self._user_from_token(self.auth_handler.acquire_token_by_auth_code(auth_code))
+
+    def login_with_password(self, email: str, password: str) -> dict:
+        return self._user_from_token(self.auth_handler.acquire_token_by_password(email, password))
+
+    def _user_from_token(self, token_result: dict) -> dict:
         claims = token_result["id_token_claims"]
         self.token_validator.validate_claims(claims)
 

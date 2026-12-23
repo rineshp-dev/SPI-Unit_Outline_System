@@ -12,6 +12,7 @@ reverse proxy, and set COOKIES_SECURE = True.
 
 from urllib.parse import quote
 import os
+import time
 
 from flask import Blueprint, request, redirect, make_response, jsonify
 
@@ -91,6 +92,56 @@ def login():
     return redirect(login_url)
 
 
+# Slows password guessing through this form, so it can't be used to lock
+# people out of their Microsoft accounts. In memory, like sessions.
+MAX_ATTEMPTS = 5
+LOCKOUT_SECONDS = 15 * 60
+_failed_logins: dict[str, tuple[int, float]] = {}
+
+
+@auth_bp.route("/login/password", methods=["POST"])
+def password_login():
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    def fail(message):
+        return redirect("/?login_error=" + quote(message))
+
+    if not email or not password:
+        return fail("Enter your email and password.")
+
+    count, last = _failed_logins.get(email, (0, 0.0))
+    if time.time() - last > LOCKOUT_SECONDS:
+        count = 0
+    if count >= MAX_ATTEMPTS:
+        return fail("Too many failed attempts. Try again in 15 minutes.")
+
+    try:
+        user_info = UserLogin().login_with_password(email, password)
+    except PermissionError as e:
+        _failed_logins[email] = (count + 1, time.time())
+        return fail(str(e))
+    except Exception as e:
+        # Type only: never put request data in the log.
+        print(f"Password sign-in error: {type(e).__name__}")
+        return fail("Sign-in is unavailable. Use Sign in with Microsoft.")
+
+    _failed_logins.pop(email, None)
+    user_info["is_password_session"] = True
+    session_id = SessionManager.create_session(user_info)
+
+    resp = make_response(redirect("/"))
+    resp.set_cookie(
+        "session_id",
+        session_id,
+        httponly=True,
+        samesite="Lax",
+        secure=COOKIES_SECURE,
+        path="/",
+    )
+    return resp
+
+
 @auth_bp.route("/auth/callback")
 def auth_callback():
     auth_code = request.args.get("code")
@@ -131,9 +182,13 @@ def logout():
         return redirect("/")
 
     session = SessionManager.get_session(session_id)
-    is_dev_session = bool(session and session["user"].get("is_dev_session"))
+    # Neither dev nor password sign-in creates a Microsoft browser session,
+    # so both only need the local one cleared.
+    is_local_session = bool(session and (
+        session["user"].get("is_dev_session") or session["user"].get("is_password_session")
+    ))
 
-    if is_dev_session:
+    if is_local_session:
         # Dev-login never touched Microsoft, so there's no Microsoft
         # session to sign out of — just clear the local cookie and go
         # home. Sending this through UserSignOut() would build a
