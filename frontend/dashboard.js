@@ -39,7 +39,7 @@ function renderDeanDashboard(courses, summary) {
 
     renderDeanOverview(units);
 
-    const isAdmin = user.role === "admin";
+    const isAdmin = user.role === "academic_dean";  // may approve or reject
     const empty = text => `<tr><td colspan="5" class="dd-empty">${escapeHtml(text)}</td></tr>`;
     document.getElementById("pendingRows").innerHTML = !summary ? empty("Could not load requests.")
         : pending.length ? pending.slice(0, 3).map(r => deanRequestRow(r, isAdmin)).join("")

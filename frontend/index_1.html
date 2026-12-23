@@ -44,7 +44,7 @@
             <label class="request-field">Full name<input name="full_name" type="text" maxlength="150" autocomplete="name" required></label>
             <label class="request-field">SPI email address<input name="email" type="email" maxlength="255" placeholder="name@spi.edu.au" autocomplete="email" required></label>
             <label class="request-field">Staff ID<input name="staff_id" type="text" maxlength="80" required></label>
-            <label class="request-field">Requested access role<select name="requested_role" required><option value="">Select a role</option><option value="course_coord">Course Coordinator</option><option value="unit_coord">Unit Coordinator</option><option value="admin">Administrator</option></select></label>
+            <label class="request-field">Requested access role<select name="requested_role" required><option value="">Select a role</option><option value="basic">Basic User</option><option value="unit_coord">Unit Coordinator</option><option value="academic_dean">Academic Dean</option><option value="admin">Administrator</option></select></label>
             <label class="request-field">Reason for access<textarea name="reason" rows="3" maxlength="1000" required></textarea></label>
             <div id="accountRequestMessage" class="account-request-message" role="status"></div>
             <button class="btn btn-primary auth-microsoft-btn" type="submit">Submit Staff Access Request</button>
@@ -55,8 +55,9 @@
           <p>Development mode — Microsoft login isn't configured yet.</p>
           <div class="auth-dev-links">
             <a class="btn btn-outline" href="/dev-login/admin">Continue as Administrator</a>
-            <a class="btn btn-outline" href="/dev-login/course_coord">Continue as Course Coordinator</a>
+            <a class="btn btn-outline" href="/dev-login/academic_dean">Continue as Academic Dean</a>
             <a class="btn btn-outline" href="/dev-login/unit_coord">Continue as Unit Coordinator</a>
+            <a class="btn btn-outline" href="/dev-login/basic">Continue as Basic User</a>
           </div>
         </div>
       </div>
@@ -488,49 +489,49 @@
             <div class="lo-item">
                 <span class="lo-badge">LO1</span>
                 <div class="lo-content">
-                    <input type="text" id="lo1" value="Demonstrate basic understanding of computing architecture and operating principles." data-perm="course_coord">
+                    <input type="text" id="lo1" value="Demonstrate basic understanding of computing architecture and operating principles." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO2</span>
                 <div class="lo-content">
-                    <input type="text" id="lo2" value="Develop structured web applications using standard languages and protocols." data-perm="course_coord">
+                    <input type="text" id="lo2" value="Develop structured web applications using standard languages and protocols." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO3</span>
                 <div class="lo-content">
-                    <input type="text" id="lo3" value="Apply database concepts to design and query data structures effectively." data-perm="course_coord">
+                    <input type="text" id="lo3" value="Apply database concepts to design and query data structures effectively." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO4</span>
                 <div class="lo-content">
-                    <input type="text" id="lo4" value="Analyze problem specifications and design appropriate software solutions." data-perm="course_coord">
+                    <input type="text" id="lo4" value="Analyze problem specifications and design appropriate software solutions." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO5</span>
                 <div class="lo-content">
-                    <input type="text" id="lo5" value="Implement fundamental security practices and ethical considerations in computing." data-perm="course_coord">
+                    <input type="text" id="lo5" value="Implement fundamental security practices and ethical considerations in computing." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO6</span>
                 <div class="lo-content">
-                    <input type="text" id="lo6" value="Collaborate in software projects using modern version control tools." data-perm="course_coord">
+                    <input type="text" id="lo6" value="Collaborate in software projects using modern version control tools." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO7</span>
                 <div class="lo-content">
-                    <input type="text" id="lo7" value="Test, debug, and document technical solutions systematically." data-perm="course_coord">
+                    <input type="text" id="lo7" value="Test, debug, and document technical solutions systematically." data-perm="admin">
                 </div>
             </div>
             <div class="lo-item">
                 <span class="lo-badge">LO8</span>
                 <div class="lo-content">
-                    <input type="text" id="lo8" value="Evaluate emergent software tools and Artificial Intelligence technologies responsibly." data-perm="course_coord">
+                    <input type="text" id="lo8" value="Evaluate emergent software tools and Artificial Intelligence technologies responsibly." data-perm="admin">
                 </div>
             </div>
         </div>
@@ -558,36 +559,36 @@
                     <td><strong>Task 1</strong></td>
                     <td><textarea id="ass1_desc" data-perm="unit_coord" class="auto-grow" rows="1" oninput="autoGrowTextarea(this)">Online Quiz &amp; Foundations Test</textarea></td>
                     <td><input type="text" id="ass1_due" value="Week 4" data-perm="unit_coord"></td>
-                    <td><input type="number" id="ass1_weight" value="20" oninput="checkAssessmentTotal()" data-perm="course_coord"></td>
-                    <td><input type="text" id="ass1_lo" value="LO1, LO2" data-perm="course_coord"></td>
+                    <td><input type="number" id="ass1_weight" value="20" oninput="checkAssessmentTotal()" data-perm="admin"></td>
+                    <td><input type="text" id="ass1_lo" value="LO1, LO2" data-perm="admin"></td>
                 </tr>
                 <tr>
                     <td><strong>Task 2</strong></td>
                     <td><textarea id="ass2_desc" data-perm="unit_coord" class="auto-grow" rows="1" oninput="autoGrowTextarea(this)">Practical Development Assignment 1</textarea></td>
                     <td><input type="text" id="ass2_due" value="Week 6" data-perm="unit_coord"></td>
-                    <td><input type="number" id="ass2_weight" value="20" oninput="checkAssessmentTotal()" data-perm="course_coord"></td>
-                    <td><input type="text" id="ass2_lo" value="LO2, LO3" data-perm="course_coord"></td>
+                    <td><input type="number" id="ass2_weight" value="20" oninput="checkAssessmentTotal()" data-perm="admin"></td>
+                    <td><input type="text" id="ass2_lo" value="LO2, LO3" data-perm="admin"></td>
                 </tr>
                 <tr>
                     <td><strong>Task 3</strong></td>
                     <td><textarea id="ass3_desc" data-perm="unit_coord" class="auto-grow" rows="1" oninput="autoGrowTextarea(this)">Mid-Semester Project Prototype</textarea></td>
                     <td><input type="text" id="ass3_due" value="Week 8" data-perm="unit_coord"></td>
-                    <td><input type="number" id="ass3_weight" value="20" oninput="checkAssessmentTotal()" data-perm="course_coord"></td>
-                    <td><input type="text" id="ass3_lo" value="LO4, LO5" data-perm="course_coord"></td>
+                    <td><input type="number" id="ass3_weight" value="20" oninput="checkAssessmentTotal()" data-perm="admin"></td>
+                    <td><input type="text" id="ass3_lo" value="LO4, LO5" data-perm="admin"></td>
                 </tr>
                 <tr>
                     <td><strong>Task 4</strong></td>
                     <td><textarea id="ass4_desc" data-perm="unit_coord" class="auto-grow" rows="1" oninput="autoGrowTextarea(this)">Group Software Implementation</textarea></td>
                     <td><input type="text" id="ass4_due" value="Week 10" data-perm="unit_coord"></td>
-                    <td><input type="number" id="ass4_weight" value="20" oninput="checkAssessmentTotal()" data-perm="course_coord"></td>
-                    <td><input type="text" id="ass4_lo" value="LO6, LO7" data-perm="course_coord"></td>
+                    <td><input type="number" id="ass4_weight" value="20" oninput="checkAssessmentTotal()" data-perm="admin"></td>
+                    <td><input type="text" id="ass4_lo" value="LO6, LO7" data-perm="admin"></td>
                 </tr>
                 <tr>
                     <td><strong>Task 5</strong></td>
                     <td><textarea id="ass5_desc" data-perm="unit_coord" class="auto-grow" rows="1" oninput="autoGrowTextarea(this)">Final Comprehensive Examination</textarea></td>
                     <td><input type="text" id="ass5_due" value="Exam Week" data-perm="unit_coord"></td>
-                    <td><input type="number" id="ass5_weight" value="20" oninput="checkAssessmentTotal()" data-perm="course_coord"></td>
-                    <td><input type="text" id="ass5_lo" value="LO1, LO4, LO8" data-perm="course_coord"></td>
+                    <td><input type="number" id="ass5_weight" value="20" oninput="checkAssessmentTotal()" data-perm="admin"></td>
+                    <td><input type="text" id="ass5_lo" value="LO1, LO4, LO8" data-perm="admin"></td>
                 </tr>
             </tbody>
         </table>

@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS account_access_requests (
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(255) NOT NULL,
     staff_id VARCHAR(80) NOT NULL,
-    requested_role ENUM('admin','course_coord','unit_coord') NOT NULL,
+    requested_role ENUM('admin','academic_dean','unit_coord','basic') NOT NULL,
     reason VARCHAR(1000) NOT NULL,
     status ENUM('Pending','Approved','Rejected') NOT NULL DEFAULT 'Pending',
     review_note VARCHAR(1000) NULL,

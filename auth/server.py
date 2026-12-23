@@ -50,9 +50,9 @@ DEV_MODE = os.environ.get("DEV_MODE", "").lower() in ("1", "true", "yes")
 
 DEV_USERS = {
     "admin": {"email": "dev-admin@spi.edu.au", "name": "Dev Admin", "roles": ["admin"], "is_dev_session": True},
-    "course_coord": {"email": "dev-coursecoord@spi.edu.au", "name": "Dev Course Coordinator", "roles": ["course_coord"], "is_dev_session": True},
+    "academic_dean": {"email": "dev-dean@spi.edu.au", "name": "Dev Academic Dean", "roles": ["academic_dean"], "is_dev_session": True},
     "unit_coord": {"email": "dev-unitcoord@spi.edu.au", "name": "Dev Unit Coordinator", "roles": ["unit_coord"], "is_dev_session": True},
-    # No "hr" role — confirmed there are only 3 roles in this system.
+    "basic": {"email": "dev-basic@spi.edu.au", "name": "Dev Basic User", "roles": ["basic"], "is_dev_session": True},
 }
 
 
@@ -259,7 +259,7 @@ def api_session():
         "email": user_info.get("email"),
         # NOTE: this is the raw Azure AD App Role value assigned to this
         # user. script.js's roleLabels/permission checks expect exactly
-        # "admin" / "course_coord" / "unit_coord" (case-sensitive)
+        # "admin" / "academic_dean" / "unit_coord" / "basic" (case-sensitive)
         # — confirm these are the actual App Role values configured in
         # Azure AD before relying on this, or add a mapping layer here
         # if they end up named differently.
@@ -300,7 +300,7 @@ def submit_account_request():
         return jsonify({"error": "One or more fields are too long."}), 400
     if "@" not in email or email.startswith("@") or email.endswith("@"):
         return jsonify({"error": "Enter a valid email address."}), 400
-    if requested_role not in ("course_coord", "unit_coord", "admin"):
+    if requested_role not in ("admin", "academic_dean", "unit_coord", "basic"):
         return jsonify({"error": "Select a valid access role."}), 400
     conn = _account_request_connection()
     try:

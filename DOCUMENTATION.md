@@ -166,8 +166,14 @@ blueprints.
 Identity comes from Microsoft (Azure AD). The app has no password of its
 own and no user table.
 
-There are exactly **three roles**: `admin`, `course_coord` and
-`unit_coord`.
+There are **four roles**:
+
+| Role | Can do |
+|---|---|
+| `admin` | Manage courses and access requests; edit any outline |
+| `academic_dean` | View all outlines; approve or reject change requests |
+| `unit_coord` | Edit assigned outlines; request changes |
+| `basic` | View and download approved outlines only |
 
 ### login.py
 
@@ -210,8 +216,8 @@ everything downstream behaves identically.
 **Still unfinished:** the `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` and
 `AZURE_TENANT_ID` values are placeholders. Real Microsoft sign-in does
 not work until whoever owns the Azure registration fills them in. Also
-confirm the Azure roles are named exactly `admin`, `course_coord` and
-`unit_coord` — the frontend compares those strings letter for letter.
+confirm the Azure roles are named exactly `admin`, `academic_dean`,
+`unit_coord` and `basic` — the frontend compares those strings letter for letter.
 
 ---
 

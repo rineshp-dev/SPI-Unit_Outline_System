@@ -42,6 +42,7 @@ import json
 from flask import Blueprint, request, jsonify
 
 from auth.login import SessionManager, UserRole
+from dashboard.dashboard import visible_courses
 from editing.editing import SaveDoc
 from shared.retrieve_database import Retrieve_Database
 
@@ -64,8 +65,11 @@ def _may_edit(user, unit_code):
     staff_course_access list — matched on the COURSE CODE, which is the
     same string the outline is keyed by.
     """
-    if UserRole(user).get_role() == "admin":
+    role = UserRole(user).get_role()
+    if role == "admin":
         return True
+    if role != "unit_coord":  # Dean and Basic User are read-only
+        return False
 
     allowed = Retrieve_Database.get_courses_for_staff(user.get("email"))
     return any(course.code == unit_code for course in allowed)
@@ -116,6 +120,11 @@ def api_get_outline(unit_code):
         return jsonify({"error": "Not logged in"}), 401
 
     try:
+        user = session["user"]
+        if UserRole(user).get_role() == "basic" and not any(
+            c.code == unit_code for c in visible_courses(user)
+        ):
+            return jsonify({"error": "This outline is not approved for viewing"}), 403
         record = Retrieve_Database.get_doc_by_unit_code(unit_code)
     except Exception as err:
         # Most likely the DB_* environment variables aren't set, or MySQL

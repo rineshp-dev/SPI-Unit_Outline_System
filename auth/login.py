@@ -186,6 +186,9 @@ class UserLogin(Login):
 
 
 # ---- Role lookup, straight from token-derived user info ------------------
+ROLES = ("admin", "academic_dean", "unit_coord", "basic")
+
+
 class UserRole:
     """
     Doesn't inherit from Login on purpose: get_role() only reads a role
@@ -201,9 +204,10 @@ class UserRole:
         self.user_info = user_info
 
     def get_role(self) -> str:
-        # If a user could have multiple roles, decide precedence here
+        # With several roles, the first one in ROLES wins. No recognised
+        # role means read-only "basic".
         roles = self.user_info.get("roles", [])
-        return roles[0] if roles else "unknown"
+        return next((r for r in ROLES if r in roles), "basic")
 
 
 # ---- Server-side session store --------------------------------------------

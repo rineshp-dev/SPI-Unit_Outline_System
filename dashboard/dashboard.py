@@ -135,6 +135,37 @@ def _current_session():
     return SessionManager.get_session(session_id) if session_id else None
 
 
+def _sees_all(role):
+    return role in ("admin", "academic_dean")
+
+
+def visible_courses(user):
+    """
+    Admin and Dean: every course. Unit Coordinator: assigned courses.
+    Basic User: courses whose newest change request is Approved.
+    """
+    role = UserRole(user).get_role()
+    if _sees_all(role):
+        return Retrieve_Database.get_all_courses()
+    if role == "unit_coord":
+        return Retrieve_Database.get_courses_for_staff(user.get("email"))
+
+    latest = {}
+    for row in Retrieve_Database.list_approvals(is_admin=True):  # newest first
+        latest.setdefault(row["unit_code"], str(row["status"]).lower())
+    return [c for c in Retrieve_Database.get_all_courses() if latest.get(c.code) == "approved"]
+
+
+def _require_dean():
+    """Only the Academic Dean approves or rejects change requests."""
+    session = _current_session()
+    if not session:
+        return jsonify({"error": "Not logged in"}), 401
+    if UserRole(session["user"]).get_role() != "academic_dean":
+        return jsonify({"error": "Academic Dean role required"}), 403
+    return None
+
+
 def _require_admin():
     """
     Returns None if the caller is a logged-in admin. Otherwise returns
@@ -180,7 +211,7 @@ def api_get_dashboard_summary():
 
     user = session["user"]
     role = UserRole(user).get_role()
-    is_admin = role == "admin"
+    is_admin = _sees_all(role)
 
     try:
         summary = Retrieve_Database.get_dashboard_summary(
@@ -190,11 +221,13 @@ def api_get_dashboard_summary():
         approvals = Retrieve_Database.list_approvals(
             staff_email=user.get("email"), is_admin=is_admin
         )
-        courses = (Retrieve_Database.get_all_courses() if is_admin
-                   else Retrieve_Database.get_courses_for_staff(user.get("email")))
+        courses = visible_courses(user)
     except Exception as err:
         return jsonify({"error": f"Could not load dashboard summary: {err}"}), 500
 
+    if role == "basic":  # read-only: no requests or activity
+        approvals = []
+        summary["activities"] = []
     summary["requests"] = [_approval_to_json(a) for a in approvals]
     summary["unitStatus"] = _unit_status(courses, approvals)
     summary["system"] = {"branch": _current_branch(), "version": APP_VERSION}
@@ -204,7 +237,7 @@ def api_get_dashboard_summary():
 @dashboard_bp.route("/api/approvals/<int:approval_id>/decision", methods=["POST"])
 def api_decide_approval(approval_id):
     """Approve or reject a pending change request from the dashboard."""
-    denied = _require_admin()
+    denied = _require_dean()
     if denied:
         return denied
 
@@ -236,13 +269,9 @@ def api_get_courses():
         return jsonify({"error": "Not logged in"}), 401
 
     user = session["user"]
-    role = UserRole(user).get_role()
 
     try:
-        if role == "admin":
-            courses = Retrieve_Database.get_all_courses()
-        else:
-            courses = Retrieve_Database.get_courses_for_staff(user.get("email"))
+        courses = visible_courses(user)
     except Exception as err:
         # JSON, not Flask's HTML 500 page: the dashboard reads
         # response.json() to find out WHY it has no courses, and shows
@@ -363,13 +392,9 @@ def api_export_courses():
         return jsonify({"error": "Not logged in"}), 401
 
     user = session["user"]
-    role = UserRole(user).get_role()
 
     try:
-        if role == "admin":
-            courses = Retrieve_Database.get_all_courses()
-        else:
-            courses = Retrieve_Database.get_courses_for_staff(user.get("email"))
+        courses = visible_courses(user)
     except Exception as err:
         return jsonify({"error": f"Could not reach the database: {err}"}), 500
 

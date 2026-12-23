@@ -33,9 +33,10 @@ let backendCoursesLoaded = false;
    with the Add Course button. */
 
 const roleLabels = {
-    admin: "Academic Dean",
-    course_coord: "Course Coordinator",
-    unit_coord: "Unit Coordinator"
+    admin: "Administrator",
+    academic_dean: "Academic Dean",
+    unit_coord: "Unit Coordinator",
+    basic: "Basic User"
 };
 
 function getCurrentUser() {
@@ -514,8 +515,8 @@ function openChangeRequestModal() {
     const user = getCurrentUser();
     const role = user ? user.role : "unit_coord";
 
-    if (role === "admin") {
-        // Admins edit everything directly — nothing to request.
+    if (role !== "unit_coord") {
+        // Only Unit Coordinators raise change requests.
         return;
     }
 
@@ -1547,7 +1548,13 @@ async function loadOutlineFromBackend(unitCode) {
     return record && record.outlineData ? record : null;
 }
 
+function canSaveOutline() {
+    const user = getCurrentUser();
+    return !!user && (user.role === "admin" || user.role === "unit_coord");
+}
+
 async function saveChanges() {
+    if (!canSaveOutline()) return;
     // Fields stay readable via .value even while disabled, so guard
     // against accidentally saving a previewed historical version over
     // the real current data.
@@ -1846,13 +1853,6 @@ function checkAssessmentTotal() {
    they'd need to raise a change request for instead of editing directly.
    Kept in sync with the data-perm attributes used across the outline. */
 const restrictedSections = {
-    course_coord: [
-        "Unit Details (code, name, credit points, award)",
-        "Study Hours & Mode",
-        "Requirements / Prerequisites",
-        "Unit Description",
-        "Resources & Governance (Policy links, AI tools statement)"
-    ],
     unit_coord: [
         "Unit Details (code, name, credit points, award)",
         "Study Hours & Mode",
@@ -1876,10 +1876,10 @@ function updateRolePermissions() {
         roleDesc.innerText = "Full Read/Write access to all administrative, academic, assessment, and weekly activity fields.";
         // Admins can edit everything directly, so there's nothing to request.
         if (requestBtn) requestBtn.style.display = "none";
-    } else if (role === "course_coord") {
-        roleTitle.innerText = "Course Coordinator";
-        roleDesc.innerText = "Read/Write access to Learning Outcomes, Assessment Weights, and Unit Coordinator editable fields. Use \"Request a Change\" for Administrator-only fields.";
-        if (requestBtn) requestBtn.style.display = "";
+    } else if (role !== "unit_coord") {
+        roleTitle.innerText = roleLabels[role] || "Basic User";
+        roleDesc.innerText = "View and download only.";
+        if (requestBtn) requestBtn.style.display = "none";
     } else {
         roleTitle.innerText = "Unit Coordinator";
         roleDesc.innerText = "Read/Write access to Assessment Descriptions, Due Dates, Weekly Activities, Textbooks, and Student Feedback. Use \"Request a Change\" for anything else.";
@@ -1891,11 +1891,13 @@ function updateRolePermissions() {
         let canEdit = false;
 
         if (role === "admin") canEdit = true;
-        else if (role === "course_coord") canEdit = perm === "course_coord" || perm === "unit_coord";
         else if (role === "unit_coord") canEdit = perm === "unit_coord";
 
         el.disabled = !canEdit;
     });
+
+    const saveBtn = document.getElementById("saveOutlineBtn");
+    if (saveBtn) saveBtn.style.display = canSaveOutline() ? "" : "none";
 }
 
 function print_pdf() {

@@ -65,7 +65,10 @@ def api_create_change_request():
         return jsonify({"error": f"'{coordinator_email}' is not a valid email address"}), 400
 
     try:
-        if UserRole(user).get_role() != "admin" and not any(
+        role = UserRole(user).get_role()
+        if role not in ("admin", "unit_coord"):
+            return jsonify({"error": "Your role cannot submit change requests"}), 403
+        if role != "admin" and not any(
             c.code == unit_code for c in Retrieve_Database.get_courses_for_staff(user.get("email"))
         ):
             return jsonify({"error": "You do not have access to this unit"}), 403
