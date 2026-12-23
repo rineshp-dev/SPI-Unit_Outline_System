@@ -88,7 +88,14 @@ def dev_login(role):
 @auth_bp.route("/login")
 def login():
     state = LoginStateStore.issue_state()
-    login_url = MicrosoftAuthHandler().get_login_url(state)
+    try:
+        login_url = MicrosoftAuthHandler().get_login_url(state)
+    except RuntimeError:
+        # Azure settings are missing from .env. Show a readable message on
+        # the sign-in page instead of a raw 500 error page.
+        return redirect("/?login_error=" + quote(
+            "Microsoft sign-in is not set up on this server yet. "
+            "Ask an administrator to add the Azure settings."))
     return redirect(login_url)
 
 
