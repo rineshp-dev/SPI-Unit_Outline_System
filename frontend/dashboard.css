@@ -120,3 +120,6 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 @media (min-width:861px) {
   #dashboardScreen.screen.active { zoom:.8; min-height:125vh; }
 }
+
+/* Pure white dashboard. */
+#dashboardScreen.screen.active, #dashboardScreen .dd-top { background-color:#fff; }
