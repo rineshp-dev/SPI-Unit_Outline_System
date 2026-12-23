@@ -97,3 +97,13 @@ body:has(#loginScreen.active) { padding-bottom:0; }
 @media (min-width:861px) {
   #loginScreen .auth-photo { object-fit:scale-down; object-position:center; }
 }
+
+/* Picture a little wider than its 9:16 fit, centred on navy. Raise 70vh for wider (crops more). */
+@media (min-width:861px) {
+  #loginScreen .auth-photo { left:50%; right:auto; width:min(100%,70vh); transform:translateX(-50%); object-fit:cover; object-position:center 52%; }
+}
+
+/* Less white on the sign-in side. */
+#loginScreen .auth-form-panel { background:#e4e9f2; }
+#loginScreen .auth-card { background:#f4f6fa; }
+#loginScreen .auth-signin-form input { background:#fff; }
