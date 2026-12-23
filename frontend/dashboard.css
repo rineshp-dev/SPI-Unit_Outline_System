@@ -123,3 +123,7 @@ body:has(#dashboardScreen.active) { padding-bottom:0; }
 
 /* Pure white dashboard. */
 #dashboardScreen.screen.active, #dashboardScreen .dd-top { background-color:#fff; }
+
+/* Same navy as the sign-in page. */
+#dashboardScreen .dd-side { background:#0b1a3a; }
+#dashboardScreen .dd-pending .dd-head { background:#0b1a3a; }
